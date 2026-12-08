@@ -1,0 +1,27 @@
+<Events>
+  <Event xmlns="http://schemas.microsoft.com/win/2004/08/events/event">
+    <System>
+      <EventID>4688</EventID>
+      <TimeCreated SystemTime="2026-12-08T04:33:10Z"/>
+      <Computer>WIN-APP-02</Computer>
+    </System>
+    <EventData>
+      <Data Name="SubjectUserName">svc_web</Data>
+      <Data Name="NewProcessName">C:\Users\svc_web\AppData\Local\Temp\updater.exe</Data>
+      <Data Name="NewProcessId">0x10a0</Data>
+      <Data Name="ProcessId">0x640</Data>
+      <Data Name="CommandLine">updater.exe -enc SQBFAFgA</Data>
+    </EventData>
+  </Event>
+  <Event xmlns="http://schemas.microsoft.com/win/2004/08/events/event">
+    <System>
+      <EventID>4698</EventID>
+      <TimeCreated SystemTime="2026-12-08T04:33:45Z"/>
+      <Computer>WIN-APP-02</Computer>
+    </System>
+    <EventData>
+      <Data Name="SubjectUserName">svc_web</Data>
+      <Data Name="TaskName">\Microsoft\Windows\UpdateCheckTask</Data>
+    </EventData>
+  </Event>
+</Events>

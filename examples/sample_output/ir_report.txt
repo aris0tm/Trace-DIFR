@@ -1,0 +1,65 @@
+==============================================================================
+TRACE v2.0.0 - INCIDENT RESPONSE REPORT (RPT-A12A8547)
+==============================================================================
+Case ID:      INC-2026-1208
+Generated:    2026-12-08T17:09:48Z
+Operator:     ir-analyst
+Mode:         Stage 2 Export / Analyst
+Platforms:    elf, linux, macos, windows
+
+1. EXECUTIVE SUMMARY
+------------------------------------------------------------------------------
+TRACE v2.0.0 analyzed 7 evidence artifact(s) and 16 normalized event(s) from prod-web-01 (elf, linux, macos, windows) in Stage 2 Export / Analyst mode. Analysis identified 7 finding(s) (0 Critical, 6 High, 1 Medium), including: Process Execution Immediately Following nginx Crash; Execution or Staging of Binary in Temporary Directory with High Entropy; Server or Application Spawning Command Shell / Script Interpreter. Supported MITRE ATT&CK tactics: Initial Access, Execution, Persistence, Privilege Escalation, Defense Evasion, Credential Access, Command and Control, Exfiltration, Impact. Containment actions recorded: 1.
+
+2. KEY FINDINGS (7)
+------------------------------------------------------------------------------
+[HIGH] FND-000001: Process Execution Immediately Following nginx Crash (Strongly supported)
+  Evidence: EV-000004 | ATT&CK: T1190, T1059, T1499
+  Service/application 'nginx' crashed at 2025-12-08T04:32:58Z, followed within 3.0s by new process execution (EVT-000010).
+
+[HIGH] FND-000002: Execution or Staging of Binary in Temporary Directory with High Entropy (Strongly supported)
+  Evidence: EV-000002, EV-000004, EV-000006 | ATT&CK: T1059.004, T1027
+  Observed activity involving temporary/staging paths (/tmp/.cache/payload.elf, C:\Users\svc_web\AppData\Local\Temp\updater.exe). Static analysis flagged high-entropy binaries: payload.elf (H=7.9526).
+
+[HIGH] FND-000003: Server or Application Spawning Command Shell / Script Interpreter (Strongly supported)
+  Evidence: EV-000004 | ATT&CK: T1059.004, T1059.001
+  Detected 1 shell/interpreter process(es) spawned by server/application parents: sh (PID 4120, PPID 1600)
+
+[HIGH] FND-000004: Repeated Authentication Failures Followed by Successful Logon (Strongly supported)
+  Evidence: EV-000003, EV-000005 | ATT&CK: T1110, T1078
+  Observed 4 failed authentication attempt(s) across IP(s): 203.0.113.55. Subsequently observed 1 successful login(s) from matching IP(s).
+
+[MEDIUM] FND-000005: Privileged Execution / Escalation Telemetry Observed (Observed)
+  Evidence: EV-000003 | ATT&CK: T1548.003
+  Recorded 1 privilege elevation event(s) (sudo / special privileges).
+
+[HIGH] FND-000006: Persistence Mechanism Creation or Modification (Observed)
+  Evidence: EV-000003, EV-000005, EV-000006 | ATT&CK: T1053.005, T1543.003, T1543.001
+  Detected 3 persistence-related artifact/event(s): [CRON] (root) CMD (/tmp/.cache/payload.elf); EventID=4698 (scheduled_task_created); [launchd] LaunchAgent com.example.helper loaded
+
+[HIGH] FND-000007: Suspicious External Network Activity / High-Entropy DNS (Suspected)
+  Evidence: EV-000007 | ATT&CK: T1071.001, T1071.004, T1041
+  Flagged 1 network indicator(s): xj9k2m8q4z7p1w5v3n6b.example.net (High-entropy DNS label (4.3219 >= 3.8), possible DGA or DNS tunneling)
+
+3. CONTAINMENT ACTIONS (1)
+------------------------------------------------------------------------------
+ACT-000001 | 2026-12-08T04:35:12Z | process_freeze_and_vault | status=completed
+
+4. TIMELINE (16 events)
+------------------------------------------------------------------------------
+2025-12-08T04:32:55Z | linux    | process_start          | [nginx] nginx worker started
+2025-12-08T04:32:58Z | linux    | process_crash          | [nginx] nginx segfault at 00007f9a ip 000055a1 sp 00007ffd error 4 (core dumped)
+2025-12-08T04:33:01Z | linux    | process_start          | [sh] spawned child shell /tmp/.cache/payload.elf
+2026-12-08T04:30:01Z | linux    | auth_failure           | [sshd] Failed password for invalid user admin from 203.0.113.55 port 51200 ssh2
+2026-12-08T04:30:04Z | linux    | auth_failure           | [sshd] Failed password for invalid user admin from 203.0.113.55 port 51201 ssh2
+2026-12-08T04:30:07Z | linux    | auth_failure           | [sshd] Failed password for deploy from 203.0.113.55 port 51202 ssh2
+2026-12-08T04:30:12Z | linux    | auth_success           | [sshd] Accepted password for deploy from 203.0.113.55 port 51210 ssh2
+2026-12-08T04:31:00Z | linux    | privilege_escalation   | [sudo] deploy : TTY=pts/0 ; PWD=/home/deploy ; USER=root ; COMMAND=/usr/bin/crontab -e
+2026-12-08T04:31:15Z | linux    | persistence_event      | [CRON] (root) CMD (/tmp/.cache/payload.elf)
+2026-12-08T04:33:05Z | linux    | network_connect        | [network_connect] payload.elf -> 198.51.100.42:4444 (8450000 bytes out)
+2026-12-08T04:33:08Z | linux    | dns_query              | [dns_query] payload.elf -> xj9k2m8q4z7p1w5v3n6b.example.net
+2026-12-08T04:33:10Z | windows  | process_start          | EventID=4688 (process_start) proc=C:\Users\svc_web\AppData\Local\Temp\updater.exe cmd=updater.exe -enc SQBFAFgA
+2026-12-08T04:33:45Z | windows  | scheduled_task_created | EventID=4698 (scheduled_task_created)
+2026-12-08T04:34:00Z | macos    | auth_failure           | [sshd] auth failed for user analyst
+2026-12-08T04:34:10Z | macos    | launchd_event          | [launchd] LaunchAgent com.example.helper loaded
+2026-12-08T04:34:20Z | macos    | process_crash          | macOS crash: WorkerDaemon (PID 912) signal/exception=EXC_BAD_ACCESS

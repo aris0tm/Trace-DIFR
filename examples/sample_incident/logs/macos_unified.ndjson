@@ -1,0 +1,2 @@
+{"timestamp": "2026-12-08T04:34:00Z", "host": "mac-dev-03", "processImagePath": "/usr/sbin/sshd", "processID": 880, "parentProcessID": 1, "eventMessage": "auth failed for user analyst"}
+{"timestamp": "2026-12-08T04:34:10Z", "host": "mac-dev-03", "processImagePath": "/sbin/launchd", "processID": 1, "parentProcessID": 0, "eventMessage": "LaunchAgent com.example.helper loaded"}

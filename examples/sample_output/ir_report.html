@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TRACE IR Report — INC-2026-1208 (RPT-A12A8547)</title>
+<style>
+  :root {
+    --bg: #0b0f17;
+    --surface: #121826;
+    --surface-2: #192235;
+    --border: #26324a;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --crit: #ef4444;
+    --high: #f97316;
+    --med: #eab308;
+    --low: #22c55e;
+    --info: #64748b;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    display: flex;
+    min-height: 100vh;
+  }
+  nav.sidebar {
+    width: 260px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 20px 14px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    flex-shrink: 0;
+  }
+  .brand {
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+  .brand-sub {
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-bottom: 18px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 12px;
+  }
+  nav.sidebar a {
+    display: block;
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.82rem;
+    padding: 6px 10px;
+    border-radius: 6px;
+    margin-bottom: 2px;
+  }
+  nav.sidebar a:hover { background: var(--surface-2); color: var(--text); }
+  main {
+    flex: 1;
+    padding: 28px 36px;
+    max-width: 1280px;
+    overflow-x: hidden;
+  }
+  header.cover {
+    background: linear-gradient(135deg, #131c2e 0%, #0f172a 100%);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px 28px;
+    margin-bottom: 24px;
+  }
+  .cover-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+  h1 { font-size: 1.55rem; font-weight: 700; color: #f8fafc; }
+  .meta-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+  }
+  .meta-item span { display: block; font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .meta-item strong { font-size: 0.9rem; font-family: var(--mono); color: var(--text); }
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+  .kpi {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .kpi .label { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; }
+  .kpi .val { font-size: 1.55rem; font-weight: 700; margin-top: 4px; font-family: var(--mono); }
+  section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin-bottom: 20px;
+  }
+  section h2 {
+    font-size: 1.08rem;
+    font-weight: 600;
+    color: var(--accent);
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    font-family: var(--mono);
+    text-transform: uppercase;
+  }
+  .sev-CRITICAL { background: rgba(239,68,68,.18); color: #fca5a5; border: 1px solid rgba(239,68,68,.4); }
+  .sev-HIGH { background: rgba(249,115,22,.18); color: #fdba74; border: 1px solid rgba(249,115,22,.4); }
+  .sev-MEDIUM { background: rgba(234,179,8,.18); color: #fde047; border: 1px solid rgba(234,179,8,.4); }
+  .sev-LOW, .sev-INFO, .sev-UNKNOWN { background: rgba(100,116,139,.2); color: #cbd5e1; border: 1px solid rgba(100,116,139,.4); }
+  .conf-badge { background: rgba(56,189,248,.14); color: #7dd3fc; border: 1px solid rgba(56,189,248,.35); }
+  .conf-not { background: rgba(100,116,139,.15); color: #94a3b8; border: 1px solid var(--border); }
+  .card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+  }
+  .card-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+  .card-title { font-weight: 600; font-size: 0.96rem; color: #f8fafc; }
+  .mono { font-family: var(--mono); font-size: 0.8rem; }
+  .muted { color: var(--muted); font-size: 0.85rem; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.82rem; margin-top: 8px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 0.74rem; text-transform: uppercase; background: rgba(25,34,53,.6); }
+  tr:hover td { background: rgba(56,189,248,.04); }
+  .controls { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  input[type="text"], select {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 7px 10px;
+    border-radius: 6px;
+    font-size: 0.83rem;
+  }
+  button.btn {
+    background: var(--accent);
+    color: #082f49;
+    border: none;
+    padding: 7px 14px;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 0.82rem;
+    cursor: pointer;
+  }
+  .attack-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 10px;
+  }
+  .tactic-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+  }
+  .tactic-active { border-color: rgba(249,115,22,.55); }
+  ul.clean { padding-left: 18px; }
+  ul.clean li { margin-bottom: 6px; font-size: 0.88rem; }
+  @media print {
+    nav.sidebar, .controls, button.btn { display: none !important; }
+    body { background: #fff; color: #111; }
+    section, header.cover, .card, .kpi { border-color: #ccc; background: #fff; color: #111; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="sidebar">
+  <div class="brand">TRACE v2.0.0</div>
+  <div class="brand-sub">Threat Reconstruction &amp; Analysis<br>Offline IR Dashboard</div>
+  <a href="#sec-cover">1. Cover &amp; Provenance</a>
+  <a href="#sec-exec">2. Executive Summary</a>
+  <a href="#sec-scope">3. Scope &amp; Telemetry</a>
+  <a href="#sec-evidence">4. Evidence Inventory</a>
+  <a href="#sec-containment">5. Containment Audit Log</a>
+  <a href="#sec-findings">6. Key Findings (7)</a>
+  <a href="#sec-timeline">7. Incident Timeline (16)</a>
+  <a href="#sec-attack">8. Attack-Chain Reconstruction</a>
+  <a href="#sec-crashes">9. Crash &amp; Module Analysis</a>
+  <a href="#sec-executables">10. Static Executable Analysis</a>
+  <a href="#sec-network">11. Network &amp; DNS Indicators</a>
+  <a href="#sec-mitre">12. MITRE ATT&amp;CK Matrix</a>
+  <a href="#sec-ml">13. Behavioral ML Features</a>
+  <a href="#sec-gaps">14. Gaps &amp; Next Steps</a>
+  <a href="#sec-appendix">15. Appendix &amp; Diagnostics</a>
+</nav>
+
+<main>
+  <header class="cover" id="sec-cover">
+    <div class="cover-top">
+      <div>
+        <div class="muted mono">INCIDENT RESPONSE REPORT // RPT-A12A8547</div>
+        <h1>Case INC-2026-1208 — prod-web-01</h1>
+      </div>
+      <button class="btn" onclick="downloadJson()">Export JSON (stdlib-json)</button>
+    </div>
+    <div class="meta-grid">
+      <div class="meta-item"><span>Generated (UTC)</span><strong>2026-12-08T17:09:48Z</strong></div>
+      <div class="meta-item"><span>Operator</span><strong>ir-analyst</strong></div>
+      <div class="meta-item"><span>Investigation Mode</span><strong>Stage 2 Export / Analyst</strong></div>
+      <div class="meta-item"><span>Target Platforms</span><strong>elf, linux, macos, windows</strong></div>
+      <div class="meta-item"><span>Tool Version</span><strong>TRACE v2.0.0</strong></div>
+      <div class="meta-item"><span>ML Model</span><strong>None (Deterministic Core)</strong></div>
+    </div>
+  </header>
+
+  <div class="kpi-row">
+    <div class="kpi"><div class="label">Evidence Artifacts</div><div class="val">7</div></div>
+    <div class="kpi"><div class="label">Normalized Events</div><div class="val">16</div></div>
+    <div class="kpi"><div class="label">Security Findings</div><div class="val">7</div></div>
+    <div class="kpi"><div class="label">Executables Inspected</div><div class="val">1</div></div>
+    <div class="kpi"><div class="label">Containment Actions</div><div class="val">1</div></div>
+  </div>
+
+  <section id="sec-exec">
+    <h2>2. Executive Summary</h2>
+    <p>TRACE v2.0.0 analyzed 7 evidence artifact(s) and 16 normalized event(s) from prod-web-01 (elf, linux, macos, windows) in Stage 2 Export / Analyst mode. Analysis identified 7 finding(s) (0 Critical, 6 High, 1 Medium), including: Process Execution Immediately Following nginx Crash; Execution or Staging of Binary in Temporary Directory with High Entropy; Server or Application Spawning Command Shell / Script Interpreter. Supported MITRE ATT&amp;CK tactics: Initial Access, Execution, Persistence, Privilege Escalation, Defense Evasion, Credential Access, Command and Control, Exfiltration, Impact. Containment actions recorded: 1.</p>
+    
+  </section>
+
+  <section id="sec-scope">
+    <h2>3. Scope, Investigation Mode &amp; Unavailable Telemetry</h2>
+    <p>On-demand DFIR triage covering 7 source artifact(s) across platform(s): elf, linux, macos, windows. 1 telemetry source(s) were reported unavailable.</p>
+    
+    <table>
+      <thead><tr><th>Source</th><th>Platform</th><th>Limitation / Reason</th></tr></thead>
+      <tbody>
+        
+        <tr><td class="mono">/var/log/audit/audit.log</td><td>linux</td><td>auditd service not enabled on evident host</td></tr>
+        
+      </tbody>
+    </table>
+    
+  </section>
+
+  <section id="sec-evidence">
+    <h2>4. Evidence Inventory &amp; Integrity Hashes</h2>
+    <table>
+      <thead><tr><th>Evidence ID</th><th>Relative Path</th><th>Platform</th><th>Parser</th><th>Events</th><th>Size (B)</th><th>SHA-256</th></tr></thead>
+      <tbody>
+        
+        <tr>
+          <td class="mono">EV-000001</td>
+          <td class="mono">crashes/worker.ips</td>
+          <td>macos</td>
+          <td class="mono">macos_diagnostic_parser</td>
+          <td class="mono">1</td>
+          <td class="mono">340</td>
+          <td class="mono" style="word-break:break-all;">b6440a288e01832a79bfc4d14565cd0d426a55a376f151948b83bb02a2eecd3e</td>
+        </tr>
+        
+        <tr>
+          <td class="mono">EV-000002</td>
+          <td class="mono">files/payload.elf</td>
+          <td>linux</td>
+          <td class="mono">static_executable_analyzer</td>
+          <td class="mono">0</td>
+          <td class="mono">4120</td>
+          <td class="mono" style="word-break:break-all;">2acd98bbb725335028da085e469806375a3b3ef3a44de0a2bd524126d7784b1c</td>
+        </tr>
+        
+        <tr>
+          <td class="mono">EV-000003</td>
+          <td class="mono">logs/auth.log</td>
+          <td>linux</td>
+          <td class="mono">linux_syslog_parser</td>
+          <td class="mono">6</td>
+          <td class="mono">629</td>
+          <td class="mono" style="word-break:break-all;">609fd7cb6f6dba4dbdc8e15dccbcc944467bec302c12c08ac22a4aed2c1c7279</td>
+        </tr>
+        
+        <tr>
+          <td class="mono">EV-000004</td>
+          <td class="mono">logs/journal.json</td>
+          <td>linux</td>
+          <td class="mono">linux_journal_parser</td>
+          <td class="mono">3</td>
+          <td class="mono">854</td>
+          <td class="mono" style="word-break:break-all;">3724643a531d99cde4b18d006cde1b3640cf45603e95152ff6bf19e0c6f4cb82</td>
+        </tr>
+        
+        <tr>
+          <td class="mono">EV-000005</td>
+          <td class="mono">logs/macos_unified.ndjson</td>
+          <td>macos</td>
+          <td class="mono">macos_unified_log_parser</td>
+          <td class="mono">2</td>
+          <td class="mono">378</td>
+          <td class="mono" style="word-break:break-all;">a2eb3ff7cacd9f106368ef63a14cdb0d134a3d4406fdbae852a03919bbcb31ce</td>
+        </tr>
+        
+        <tr>
+          <td class="mono">EV-000006</td>
+          <td class="mono">logs/windows_security.xml</td>
+          <td>windows</td>
+          <td class="mono">windows_evtx_parser</td>
+          <td class="mono">2</td>
+          <td class="mono">962</td>
+          <td class="mono" style="word-break:break-all;">d816545f774de4406dd53c8ff3adaf6bca8d7f7de6da489403077ef76b60d2c7</td>
+        </tr>
+        
+        <tr>
+          <td class="mono">EV-000007</td>
+          <td class="mono">network/connections.json</td>
+          <td>linux</td>
+          <td class="mono">network_log_parser</td>
+          <td class="mono">2</td>
+          <td class="mono">380</td>
+          <td class="mono" style="word-break:break-all;">6cd384e3f2a7d10f0282923b146edf0650f7d43d8061207ef7cbb3e9c14710bb</td>
+        </tr>
+        
+      </tbody>
+    </table>
+  </section>
+
+  <section id="sec-containment">
+    <h2>5. Opt-In Containment Audit Log</h2>
+    
+    <table>
+      <thead><tr><th>Action ID</th><th>UTC Timestamp</th><th>Operator</th><th>Type</th><th>Target</th><th>SHA-256 / Rule</th><th>Status</th></tr></thead>
+      <tbody>
+        
+        <tr>
+          <td class="mono">ACT-000001</td>
+          <td class="mono">2026-12-08T04:35:12Z</td>
+          <td>ir-analyst</td>
+          <td class="mono">process_freeze_and_vault</td>
+          <td class="mono">4120</td>
+          <td class="mono" style="word-break:break-all;">2acd98bbb725335028da085e469806375a3b3ef3a44de0a2bd524126d7784b1c</td>
+          <td><span class="badge conf-badge">completed</span></td>
+        </tr>
+        
+      </tbody>
+    </table>
+    
+  </section>
+
+  <section id="sec-findings">
+    <h2>6. Key Findings &amp; Calibrated Confidence</h2>
+    
+      
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title"><span class="mono">FND-000001</span> — Process Execution Immediately Following nginx Crash</div>
+          <div>
+            <span class="badge sev-Severity.HIGH">Severity.HIGH</span>
+            <span class="badge conf-badge">ConfidenceLabel.STRONGLY_SUPPORTED</span>
+          </div>
+        </div>
+        <p>Service/application &#39;nginx&#39; crashed at 2025-12-08T04:32:58Z, followed within 3.0s by new process execution (EVT-000010).</p>
+        <p class="muted" style="margin-top:6px;">
+          <strong>Supporting Evidence:</strong> <span class="mono">EV-000004</span> |
+          <strong>MITRE ATT&amp;CK:</strong> <span class="mono">T1190, T1059, T1499</span>
+        </p>
+        <p class="muted" style="margin-top:4px;"><strong>Confidence Rationale:</strong> Temporal proximity (&lt;=15s) between crash telemetry and subsequent process start is directly observed across independent log records.</p>
+        
+        <p class="muted" style="margin-top:4px;"><strong>Next Step:</strong> Inspect crash dump/faulting module and verify whether post-crash child process matches expected service recovery behavior.</p>
+      </div>
+      
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title"><span class="mono">FND-000002</span> — Execution or Staging of Binary in Temporary Directory with High Entropy</div>
+          <div>
+            <span class="badge sev-Severity.HIGH">Severity.HIGH</span>
+            <span class="badge conf-badge">ConfidenceLabel.STRONGLY_SUPPORTED</span>
+          </div>
+        </div>
+        <p>Observed activity involving temporary/staging paths (/tmp/.cache/payload.elf, C:\Users\svc_web\AppData\Local\Temp\updater.exe). Static analysis flagged high-entropy binaries: payload.elf (H=7.9526).</p>
+        <p class="muted" style="margin-top:6px;">
+          <strong>Supporting Evidence:</strong> <span class="mono">EV-000002, EV-000004, EV-000006</span> |
+          <strong>MITRE ATT&amp;CK:</strong> <span class="mono">T1059.004, T1027</span>
+        </p>
+        <p class="muted" style="margin-top:4px;"><strong>Confidence Rationale:</strong> Execution path and/or static SHA-256 + Shannon entropy (&gt;=7.2) directly measured from collected evidence.</p>
+        
+        <p class="muted" style="margin-top:4px;"><strong>Next Step:</strong> Preserve binary in quarantine vault and perform isolated reverse engineering or hash lookup.</p>
+      </div>
+      
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title"><span class="mono">FND-000003</span> — Server or Application Spawning Command Shell / Script Interpreter</div>
+          <div>
+            <span class="badge sev-Severity.HIGH">Severity.HIGH</span>
+            <span class="badge conf-badge">ConfidenceLabel.STRONGLY_SUPPORTED</span>
+          </div>
+        </div>
+        <p>Detected 1 shell/interpreter process(es) spawned by server/application parents: sh (PID 4120, PPID 1600)</p>
+        <p class="muted" style="margin-top:6px;">
+          <strong>Supporting Evidence:</strong> <span class="mono">EV-000004</span> |
+          <strong>MITRE ATT&amp;CK:</strong> <span class="mono">T1059.004, T1059.001</span>
+        </p>
+        <p class="muted" style="margin-top:4px;"><strong>Confidence Rationale:</strong> Parent-child PID linkage directly observed in normalized process telemetry.</p>
+        
+        <p class="muted" style="margin-top:4px;"><strong>Next Step:</strong> Review full command-line arguments and inspect parent service for RCE or web-shell indicators.</p>
+      </div>
+      
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title"><span class="mono">FND-000004</span> — Repeated Authentication Failures Followed by Successful Logon</div>
+          <div>
+            <span class="badge sev-Severity.HIGH">Severity.HIGH</span>
+            <span class="badge conf-badge">ConfidenceLabel.STRONGLY_SUPPORTED</span>
+          </div>
+        </div>
+        <p>Observed 4 failed authentication attempt(s) across IP(s): 203.0.113.55. Subsequently observed 1 successful login(s) from matching IP(s).</p>
+        <p class="muted" style="margin-top:6px;">
+          <strong>Supporting Evidence:</strong> <span class="mono">EV-000003, EV-000005</span> |
+          <strong>MITRE ATT&amp;CK:</strong> <span class="mono">T1110, T1078</span>
+        </p>
+        <p class="muted" style="margin-top:4px;"><strong>Confidence Rationale:</strong> Authentication failure and logon records directly observed in system/security logs.</p>
+        
+        <p class="muted" style="margin-top:4px;"><strong>Next Step:</strong> Verify source IP legitimacy, rotate affected credentials, and audit post-login commands.</p>
+      </div>
+      
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title"><span class="mono">FND-000005</span> — Privileged Execution / Escalation Telemetry Observed</div>
+          <div>
+            <span class="badge sev-Severity.MEDIUM">Severity.MEDIUM</span>
+            <span class="badge conf-badge">ConfidenceLabel.OBSERVED</span>
+          </div>
+        </div>
+        <p>Recorded 1 privilege elevation event(s) (sudo / special privileges).</p>
+        <p class="muted" style="margin-top:6px;">
+          <strong>Supporting Evidence:</strong> <span class="mono">EV-000003</span> |
+          <strong>MITRE ATT&amp;CK:</strong> <span class="mono">T1548.003</span>
+        </p>
+        <p class="muted" style="margin-top:4px;"><strong>Confidence Rationale:</strong> Elevation events recorded in authentication/security telemetry.</p>
+        
+        <p class="muted" style="margin-top:4px;"><strong>Next Step:</strong> Confirm whether privileged commands were authorized by change management.</p>
+      </div>
+      
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title"><span class="mono">FND-000006</span> — Persistence Mechanism Creation or Modification</div>
+          <div>
+            <span class="badge sev-Severity.HIGH">Severity.HIGH</span>
+            <span class="badge conf-badge">ConfidenceLabel.OBSERVED</span>
+          </div>
+        </div>
+        <p>Detected 3 persistence-related artifact/event(s): [CRON] (root) CMD (/tmp/.cache/payload.elf); EventID=4698 (scheduled_task_created); [launchd] LaunchAgent com.example.helper loaded</p>
+        <p class="muted" style="margin-top:6px;">
+          <strong>Supporting Evidence:</strong> <span class="mono">EV-000003, EV-000005, EV-000006</span> |
+          <strong>MITRE ATT&amp;CK:</strong> <span class="mono">T1053.005, T1543.003, T1543.001</span>
+        </p>
+        <p class="muted" style="margin-top:4px;"><strong>Confidence Rationale:</strong> Persistence configuration or creation event directly present in logs/plists.</p>
+        
+        <p class="muted" style="margin-top:4px;"><strong>Next Step:</strong> Audit target binary/script referenced by the scheduled task, service, or LaunchAgent.</p>
+      </div>
+      
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title"><span class="mono">FND-000007</span> — Suspicious External Network Activity / High-Entropy DNS</div>
+          <div>
+            <span class="badge sev-Severity.HIGH">Severity.HIGH</span>
+            <span class="badge conf-badge">ConfidenceLabel.SUSPECTED</span>
+          </div>
+        </div>
+        <p>Flagged 1 network indicator(s): xj9k2m8q4z7p1w5v3n6b.example.net (High-entropy DNS label (4.3219 &gt;= 3.8), possible DGA or DNS tunneling)</p>
+        <p class="muted" style="margin-top:6px;">
+          <strong>Supporting Evidence:</strong> <span class="mono">EV-000007</span> |
+          <strong>MITRE ATT&amp;CK:</strong> <span class="mono">T1071.001, T1071.004, T1041</span>
+        </p>
+        <p class="muted" style="margin-top:4px;"><strong>Confidence Rationale:</strong> Network connection/DNS records observed, but payload contents were not captured; classified as Suspected per TRACE uncertainty policy.</p>
+        
+        <p class="muted" style="margin-top:4px;"><strong>Limitation:</strong> Outbound transfer volume or high-entropy DNS alone does not confirm data exfiltration without packet payload inspection or file-access correlation.</p>
+        
+        <p class="muted" style="margin-top:4px;"><strong>Next Step:</strong> Check firewall/proxy logs, sinkhole suspicious external IPs, and inspect process socket descriptors.</p>
+      </div>
+      
+    
+  </section>
+
+  <section id="sec-timeline">
+    <h2>7. Unified Incident Timeline</h2>
+    <div class="controls">
+      <input type="text" id="tl-search" placeholder="Filter by keyword, process, IP, user..." oninput="renderTimeline()" style="min-width:260px;">
+      <select id="tl-platform" onchange="renderTimeline()">
+        <option value="">All Platforms</option>
+        
+        <option value="elf">elf</option>
+        
+        <option value="linux">linux</option>
+        
+        <option value="macos">macos</option>
+        
+        <option value="windows">windows</option>
+        
+      </select>
+      <select id="tl-severity" onchange="renderTimeline()">
+        <option value="">All Severities</option>
+        <option value="critical">Critical</option>
+        <option value="high">High</option>
+        <option value="medium">Medium</option>
+        <option value="info">Info</option>
+      </select>
+    </div>
+    <table>
+      <thead><tr><th>Event ID</th><th>UTC Timestamp</th><th>Platform</th><th>Type</th><th>Severity</th><th>Summary</th><th>Evidence Ref</th></tr></thead>
+      <tbody id="tl-body"></tbody>
+    </table>
+  </section>
+
+  <section id="sec-attack">
+    <h2>8. Attack-Chain Reconstruction Summary</h2>
+    <p class="muted" style="margin-bottom:10px;">Each stage reflects only observed or corroborated evidence; unobserved stages are explicitly marked.</p>
+    <table>
+      <thead><tr><th>Tactic</th><th>Assessment Status</th><th>Techniques</th><th>Evidence IDs</th><th>Assessment Summary</th></tr></thead>
+      <tbody>
+        
+        <tr>
+          <td><strong>Initial Access</strong> <span class="mono muted">(TA0001)</span></td>
+          <td><span class="badge conf-badge">ConfidenceLabel.STRONGLY_SUPPORTED</span></td>
+          <td class="mono">T1078, T1190</td>
+          <td class="mono">EV-000003, EV-000004, EV-000005</td>
+          <td>Process Execution Immediately Following nginx Crash; Repeated Authentication Failures Followed by Successful Logon</td>
+        </tr>
+        
+        <tr>
+          <td><strong>Execution</strong> <span class="mono muted">(TA0002)</span></td>
+          <td><span class="badge conf-badge">ConfidenceLabel.STRONGLY_SUPPORTED</span></td>
+          <td class="mono">T1059, T1059.001, T1059.004</td>
+          <td class="mono">EV-000002, EV-000004, EV-000006</td>
+          <td>Process Execution Immediately Following nginx Crash; Execution or Staging of Binary in Temporary Directory with High Entropy; Server or Application Spawning Command Shell / Script Interpreter</td>
+        </tr>
+        
+        <tr>
+          <td><strong>Persistence</strong> <span class="mono muted">(TA0003)</span></td>
+          <td><span class="badge conf-badge">ConfidenceLabel.OBSERVED</span></td>
+          <td class="mono">T1053.005, T1543.001, T1543.003</td>
+          <td class="mono">EV-000003, EV-000005, EV-000006</td>
+          <td>Persistence Mechanism Creation or Modification; Persistence Mechanism Creation or Modification; Persistence Mechanism Creation or Modification</td>
+        </tr>
+        
+        <tr>
+          <td><strong>Privilege Escalation</strong> <span class="mono muted">(TA0004)</span></td>
+          <td><span class="badge conf-badge">ConfidenceLabel.OBSERVED</span></td>
+          <td class="mono">T1548.003</td>
+          <td class="mono">EV-000003</td>
+          <td>Privileged Execution / Escalation Telemetry Observed</td>
+        </tr>
+        
+        <tr>
+          <td><strong>Defense Evasion</strong> <span class="mono muted">(TA0005)</span></td>
+          <td><span class="badge conf-badge">ConfidenceLabel.STRONGLY_SUPPORTED</span></td>
+          <td class="mono">T1027</td>
+          <td class="mono">EV-000002, EV-000004, EV-000006</td>
+          <td>Execution or Staging of Binary in Temporary Directory with High Entropy</td>
+        </tr>
+        
+        <tr>
+          <td><strong>Credential Access</strong> <span class="mono muted">(TA0006)</span></td>
+          <td><span class="badge conf-badge">ConfidenceLabel.STRONGLY_SUPPORTED</span></td>
+          <td class="mono">T1110</td>
+          <td class="mono">EV-000003, EV-000005</td>
+          <td>Repeated Authentication Failures Followed by Successful Logon</td>
+        </tr>
+        
+        <tr>
+          <td><strong>Discovery</strong> <span class="mono muted">(TA0007)</span></td>
+          <td><span class="badge conf-not">ConfidenceLabel.NOT_OBSERVED</span></td>
+          <td class="mono">—</td>
+          <td class="mono">—</td>
+          <td>No telemetry in the analyzed bundle supported Discovery.</td>
+        </tr>
+        
+        <tr>
+          <td><strong>Lateral Movement</strong> <span class="mono muted">(TA0008)</span></td>
+          <td><span class="badge conf-not">ConfidenceLabel.NOT_OBSERVED</span></td>
+          <td class="mono">—</td>
+          <td class="mono">—</td>
+          <td>No telemetry in the analyzed bundle supported Lateral Movement.</td>
+        </tr>
+        
+        <tr>
+          <td><strong>Command and Control</strong> <span class="mono muted">(TA0011)</span></td>
+          <td><span class="badge conf-badge">ConfidenceLabel.SUSPECTED</span></td>
+          <td class="mono">T1071.001, T1071.004</td>
+          <td class="mono">EV-000007</td>
+          <td>Suspicious External Network Activity / High-Entropy DNS; Suspicious External Network Activity / High-Entropy DNS</td>
+        </tr>
+        
+        <tr>
+          <td><strong>Collection</strong> <span class="mono muted">(TA0009)</span></td>
+          <td><span class="badge conf-not">ConfidenceLabel.NOT_OBSERVED</span></td>
+          <td class="mono">—</td>
+          <td class="mono">—</td>
+          <td>No telemetry in the analyzed bundle supported Collection.</td>
+        </tr>
+        
+        <tr>
+          <td><strong>Exfiltration</strong> <span class="mono muted">(TA0010)</span></td>
+          <td><span class="badge conf-badge">ConfidenceLabel.SUSPECTED</span></td>
+          <td class="mono">T1041</td>
+          <td class="mono">EV-000007</td>
+          <td>Suspicious External Network Activity / High-Entropy DNS</td>
+        </tr>
+        
+        <tr>
+          <td><strong>Impact</strong> <span class="mono muted">(TA0040)</span></td>
+          <td><span class="badge conf-badge">ConfidenceLabel.STRONGLY_SUPPORTED</span></td>
+          <td class="mono">T1499</td>
+          <td class="mono">EV-000004</td>
+          <td>Process Execution Immediately Following nginx Crash</td>
+        </tr>
+        
+      </tbody>
+    </table>
+  </section>
+
+  <section id="sec-crashes">
+    <h2>9. Crash &amp; Faulting-Module Correlation</h2>
+    
+    <table>
+      <thead><tr><th>Event ID</th><th>UTC Timestamp</th><th>Platform</th><th>Process (PID)</th><th>Faulting Module</th><th>Signal / Exception</th><th>Correlation Notes</th></tr></thead>
+      <tbody>
+        
+        <tr>
+          <td class="mono">EVT-000009</td>
+          <td class="mono">2025-12-08T04:32:58Z</td>
+          <td>linux</td>
+          <td class="mono">nginx (1600)</td>
+          <td class="mono">unknown</td>
+          <td class="mono">unknown</td>
+          <td>1 process launch(es) observed within 15s post-crash</td>
+        </tr>
+        
+        <tr>
+          <td class="mono">EVT-000001</td>
+          <td class="mono">2026-12-08T04:34:20Z</td>
+          <td>macos</td>
+          <td class="mono">WorkerDaemon (912)</td>
+          <td class="mono">libcrypto_custom.dylib</td>
+          <td class="mono">EXC_BAD_ACCESS</td>
+          <td>No immediate post-crash process launch observed within 15s</td>
+        </tr>
+        
+      </tbody>
+    </table>
+    
+  </section>
+
+  <section id="sec-executables">
+    <h2>10. Static Executable &amp; Entropy Analysis (Zero Execution)</h2>
+    
+    <table>
+      <thead><tr><th>Evidence ID</th><th>File</th><th>Format / Arch</th><th>Size (B)</th><th>Entropy</th><th>Signature</th><th>SHA-256 &amp; Indicators</th></tr></thead>
+      <tbody>
+        
+        <tr>
+          <td class="mono">EV-000002</td>
+          <td class="mono">payload.elf</td>
+          <td>ELF (Linux/UNIX Executable)<br><span class="muted">x86_64 (64-bit)</span></td>
+          <td class="mono">4120</td>
+          <td class="mono">7.9526 <span class="badge sev-HIGH">HIGH</span></td>
+          <td>ELF binaries do not embed Authenticode; check package/IMA signatures</td>
+          <td class="mono" style="word-break:break-all;">2acd98bbb725335028da085e469806375a3b3ef3a44de0a2bd524126d7784b1c
+            <br><span style="color:#fdba74;">High Shannon entropy (7.9526 &gt;= 7.2) suggesting packing, encryption, or obfuscation</span>
+          </td>
+        </tr>
+        
+      </tbody>
+    </table>
+    
+  </section>
+
+  <section id="sec-network">
+    <h2>11. Network, DNS &amp; IOC Enrichment Results</h2>
+    
+    <table>
+      <thead><tr><th>Indicator</th><th>Type</th><th>Connections</th><th>Ports</th><th>Bytes Out</th><th>Entropy</th><th>Processes</th><th>Flag</th></tr></thead>
+      <tbody>
+        
+        <tr>
+          <td class="mono">xj9k2m8q4z7p1w5v3n6b.example.net</td>
+          <td>domain</td>
+          <td class="mono">1</td>
+          <td class="mono">—</td>
+          <td class="mono">0</td>
+          <td class="mono">4.3219</td>
+          <td class="mono">payload.elf</td>
+          <td><span class="badge sev-HIGH">High-entropy DNS label (4.3219 &gt;= 3.8), possible DGA or DNS tunneling</span></td>
+        </tr>
+        
+        <tr>
+          <td class="mono">203.0.113.55</td>
+          <td>ip</td>
+          <td class="mono">4</td>
+          <td class="mono">—</td>
+          <td class="mono">0</td>
+          <td class="mono">—</td>
+          <td class="mono">sshd</td>
+          <td><span class="muted">Normal / Unflagged</span></td>
+        </tr>
+        
+        <tr>
+          <td class="mono">198.51.100.42</td>
+          <td>ip</td>
+          <td class="mono">1</td>
+          <td class="mono">4444</td>
+          <td class="mono">8450000</td>
+          <td class="mono">—</td>
+          <td class="mono">payload.elf</td>
+          <td><span class="muted">Normal / Unflagged</span></td>
+        </tr>
+        
+      </tbody>
+    </table>
+    
+  </section>
+
+  <section id="sec-mitre">
+    <h2>12. MITRE ATT&amp;CK Mapping Matrix</h2>
+    <div class="attack-grid">
+      
+      <div class="tactic-box tactic-active">
+        <div class="mono muted">TA0001</div>
+        <div style="font-weight:600;margin:2px 0 6px 0;">Initial Access</div>
+        <span class="badge conf-badge">ConfidenceLabel.STRONGLY_SUPPORTED</span>
+        
+        <div class="mono" style="margin-top:6px;color:#fdba74;">T1078, T1190</div>
+        
+      </div>
+      
+      <div class="tactic-box tactic-active">
+        <div class="mono muted">TA0002</div>
+        <div style="font-weight:600;margin:2px 0 6px 0;">Execution</div>
+        <span class="badge conf-badge">ConfidenceLabel.STRONGLY_SUPPORTED</span>
+        
+        <div class="mono" style="margin-top:6px;color:#fdba74;">T1059, T1059.001, T1059.004</div>
+        
+      </div>
+      
+      <div class="tactic-box tactic-active">
+        <div class="mono muted">TA0003</div>
+        <div style="font-weight:600;margin:2px 0 6px 0;">Persistence</div>
+        <span class="badge conf-badge">ConfidenceLabel.OBSERVED</span>
+        
+        <div class="mono" style="margin-top:6px;color:#fdba74;">T1053.005, T1543.001, T1543.003</div>
+        
+      </div>
+      
+      <div class="tactic-box tactic-active">
+        <div class="mono muted">TA0004</div>
+        <div style="font-weight:600;margin:2px 0 6px 0;">Privilege Escalation</div>
+        <span class="badge conf-badge">ConfidenceLabel.OBSERVED</span>
+        
+        <div class="mono" style="margin-top:6px;color:#fdba74;">T1548.003</div>
+        
+      </div>
+      
+      <div class="tactic-box tactic-active">
+        <div class="mono muted">TA0005</div>
+        <div style="font-weight:600;margin:2px 0 6px 0;">Defense Evasion</div>
+        <span class="badge conf-badge">ConfidenceLabel.STRONGLY_SUPPORTED</span>
+        
+        <div class="mono" style="margin-top:6px;color:#fdba74;">T1027</div>
+        
+      </div>
+      
+      <div class="tactic-box tactic-active">
+        <div class="mono muted">TA0006</div>
+        <div style="font-weight:600;margin:2px 0 6px 0;">Credential Access</div>
+        <span class="badge conf-badge">ConfidenceLabel.STRONGLY_SUPPORTED</span>
+        
+        <div class="mono" style="margin-top:6px;color:#fdba74;">T1110</div>
+        
+      </div>
+      
+      <div class="tactic-box ">
+        <div class="mono muted">TA0007</div>
+        <div style="font-weight:600;margin:2px 0 6px 0;">Discovery</div>
+        <span class="badge conf-not">ConfidenceLabel.NOT_OBSERVED</span>
+        
+      </div>
+      
+      <div class="tactic-box ">
+        <div class="mono muted">TA0008</div>
+        <div style="font-weight:600;margin:2px 0 6px 0;">Lateral Movement</div>
+        <span class="badge conf-not">ConfidenceLabel.NOT_OBSERVED</span>
+        
+      </div>
+      
+      <div class="tactic-box tactic-active">
+        <div class="mono muted">TA0011</div>
+        <div style="font-weight:600;margin:2px 0 6px 0;">Command and Control</div>
+        <span class="badge conf-badge">ConfidenceLabel.SUSPECTED</span>
+        
+        <div class="mono" style="margin-top:6px;color:#fdba74;">T1071.001, T1071.004</div>
+        
+      </div>
+      
+      <div class="tactic-box ">
+        <div class="mono muted">TA0009</div>
+        <div style="font-weight:600;margin:2px 0 6px 0;">Collection</div>
+        <span class="badge conf-not">ConfidenceLabel.NOT_OBSERVED</span>
+        
+      </div>
+      
+      <div class="tactic-box tactic-active">
+        <div class="mono muted">TA0010</div>
+        <div style="font-weight:600;margin:2px 0 6px 0;">Exfiltration</div>
+        <span class="badge conf-badge">ConfidenceLabel.SUSPECTED</span>
+        
+        <div class="mono" style="margin-top:6px;color:#fdba74;">T1041</div>
+        
+      </div>
+      
+      <div class="tactic-box tactic-active">
+        <div class="mono muted">TA0040</div>
+        <div style="font-weight:600;margin:2px 0 6px 0;">Impact</div>
+        <span class="badge conf-badge">ConfidenceLabel.STRONGLY_SUPPORTED</span>
+        
+        <div class="mono" style="margin-top:6px;color:#fdba74;">T1499</div>
+        
+      </div>
+      
+    </div>
+  </section>
+
+  <section id="sec-ml">
+    <h2>13. Behavioral ML Feature Summary &amp; Model Attributions</h2>
+    
+    <p class="muted" style="margin-bottom:10px;">No sideloaded ONNX model was supplied; displaying deterministic cross-platform behavioral feature vector.</p>
+    
+    <table>
+      <thead><tr><th>Engineered Feature</th><th>Measured Value</th></tr></thead>
+      <tbody>
+        
+        <tr><td class="mono">exec_from_temp_dir</td><td class="mono">1.0</td></tr>
+        
+        <tr><td class="mono">crash_to_spawn_delta_sec</td><td class="mono">3.0</td></tr>
+        
+        <tr><td class="mono">max_binary_entropy</td><td class="mono">7.9526</td></tr>
+        
+        <tr><td class="mono">suspicious_parent_child_count</td><td class="mono">1.0</td></tr>
+        
+        <tr><td class="mono">auth_failure_count</td><td class="mono">4.0</td></tr>
+        
+        <tr><td class="mono">persistence_event_count</td><td class="mono">3.0</td></tr>
+        
+        <tr><td class="mono">unique_external_ips</td><td class="mono">0.0</td></tr>
+        
+        <tr><td class="mono">max_dns_entropy</td><td class="mono">4.3219</td></tr>
+        
+        <tr><td class="mono">total_bytes_out_mb</td><td class="mono">8.059</td></tr>
+        
+      </tbody>
+    </table>
+  </section>
+
+  <section id="sec-gaps">
+    <h2>14. Evidence Gaps &amp; Recommended Next Steps</h2>
+    <h3 style="font-size:0.9rem;color:var(--muted);margin-bottom:6px;">Evidence Gaps &amp; Limitations</h3>
+    <ul class="clean">
+      <li>Unavailable source [linux] /var/log/audit/audit.log: auditd service not enabled on evident host</li>
+    </ul>
+    <h3 style="font-size:0.9rem;color:var(--muted);margin:12px 0 6px 0;">Recommended Next Investigative Steps</h3>
+    <ul class="clean">
+      <li>Inspect crash dump/faulting module and verify whether post-crash child process matches expected service recovery behavior.</li><li>Preserve binary in quarantine vault and perform isolated reverse engineering or hash lookup.</li><li>Review full command-line arguments and inspect parent service for RCE or web-shell indicators.</li><li>Verify source IP legitimacy, rotate affected credentials, and audit post-login commands.</li><li>Confirm whether privileged commands were authorized by change management.</li><li>Audit target binary/script referenced by the scheduled task, service, or LaunchAgent.</li><li>Check firewall/proxy logs, sinkhole suspicious external IPs, and inspect process socket descriptors.</li>
+    </ul>
+  </section>
+
+  <section id="sec-appendix">
+    <h2>15. Appendix: Parser Diagnostics &amp; Raw Evidence References</h2>
+    
+    <p class="muted">Zero parser warnings or malformed-record errors encountered.</p>
+    
+  </section>
+</main>
+
+<script id="trace-report-json" type="application/json">{"report_id":"RPT-A12A8547","generated_at_utc":"2026-12-08T17:09:48Z","tool_name":"TRACE","tool_version":"2.0.0","operator":"ir-analyst","case_id":"INC-2026-1208","investigation_mode":"Stage 2 Export / Analyst","target_platforms":["elf","linux","macos","windows"],"host_metadata":{"hostname":"prod-web-01","platform":"linux","operator":"ir-analyst","os_release":"Linux 6.6.0-amd64","collected_at_utc":"2026-12-08T04:40:00Z","unavailable_sources":[{"source_name":"/var/log/audit/audit.log","platform":"linux","reason":"auditd service not enabled on evident host"}]},"executive_summary":"TRACE v2.0.0 analyzed 7 evidence artifact(s) and 16 normalized event(s) from prod-web-01 (elf, linux, macos, windows) in Stage 2 Export / Analyst mode. Analysis identified 7 finding(s) (0 Critical, 6 High, 1 Medium), including: Process Execution Immediately Following nginx Crash; Execution or Staging of Binary in Temporary Directory with High Entropy; Server or Application Spawning Command Shell / Script Interpreter. Supported MITRE ATT&CK tactics: Initial Access, Execution, Persistence, Privilege Escalation, Defense Evasion, Credential Access, Command and Control, Exfiltration, Impact. Containment actions recorded: 1.","scope_statement":"On-demand DFIR triage covering 7 source artifact(s) across platform(s): elf, linux, macos, windows. 1 telemetry source(s) were reported unavailable.","unavailable_sources":[{"source_name":"/var/log/audit/audit.log","platform":"linux","reason":"auditd service not enabled on evident host"}],"evidence_inventory":[{"evidence_id":"EV-000001","source_path":"/working_dir/c_48710b2ab5b04321/artifacts/file_generation/ttl=63d/intermediate/trace-dfir/examples/sample_incident/crashes/worker.ips","relative_path":"crashes/worker.ips","evidence_type":"crash","format_name":"macos_diagnostic_parser","source_platform":"macos","collection_method":"export_bundle","collected_at_utc":"2026-12-08T04:40:00Z","file_size":340,"sha256":"b6440a288e01832a79bfc4d14565cd0d426a55a376f151948b83bb02a2eecd3e","parser_name":"macos_diagnostic_parser","parser_version":"2.0.0","integrity_status":"verified","events_extracted":1,"warnings":[]},{"evidence_id":"EV-000002","source_path":"/working_dir/c_48710b2ab5b04321/artifacts/file_generation/ttl=63d/intermediate/trace-dfir/examples/sample_incident/files/payload.elf","relative_path":"files/payload.elf","evidence_type":"executable","format_name":"ELF (Linux/UNIX Executable)","source_platform":"linux","collection_method":"export_bundle","collected_at_utc":"2026-12-08T04:40:00Z","file_size":4120,"sha256":"2acd98bbb725335028da085e469806375a3b3ef3a44de0a2bd524126d7784b1c","parser_name":"static_executable_analyzer","parser_version":"2.0.0","integrity_status":"verified","events_extracted":0,"warnings":[]},{"evidence_id":"EV-000003","source_path":"/working_dir/c_48710b2ab5b04321/artifacts/file_generation/ttl=63d/intermediate/trace-dfir/examples/sample_incident/logs/auth.log","relative_path":"logs/auth.log","evidence_type":"auth","format_name":"linux_syslog_parser","source_platform":"linux","collection_method":"export_bundle","collected_at_utc":"2026-12-08T04:40:00Z","file_size":629,"sha256":"609fd7cb6f6dba4dbdc8e15dccbcc944467bec302c12c08ac22a4aed2c1c7279","parser_name":"linux_syslog_parser","parser_version":"2.0.0","integrity_status":"verified","events_extracted":6,"warnings":[]},{"evidence_id":"EV-000004","source_path":"/working_dir/c_48710b2ab5b04321/artifacts/file_generation/ttl=63d/intermediate/trace-dfir/examples/sample_incident/logs/journal.json","relative_path":"logs/journal.json","evidence_type":"process","format_name":"linux_journal_parser","source_platform":"linux","collection_method":"export_bundle","collected_at_utc":"2026-12-08T04:40:00Z","file_size":854,"sha256":"3724643a531d99cde4b18d006cde1b3640cf45603e95152ff6bf19e0c6f4cb82","parser_name":"linux_journal_parser","parser_version":"2.0.0","integrity_status":"verified","events_extracted":3,"warnings":[]},{"evidence_id":"EV-000005","source_path":"/working_dir/c_48710b2ab5b04321/artifacts/file_generation/ttl=63d/intermediate/trace-dfir/examples/sample_incident/logs/macos_unified.ndjson","relative_path":"logs/macos_unified.ndjson","evidence_type":"auth","format_name":"macos_unified_log_parser","source_platform":"macos","collection_method":"export_bundle","collected_at_utc":"2026-12-08T04:40:00Z","file_size":378,"sha256":"a2eb3ff7cacd9f106368ef63a14cdb0d134a3d4406fdbae852a03919bbcb31ce","parser_name":"macos_unified_log_parser","parser_version":"2.0.0","integrity_status":"verified","events_extracted":2,"warnings":[]},{"evidence_id":"EV-000006","source_path":"/working_dir/c_48710b2ab5b04321/artifacts/file_generation/ttl=63d/intermediate/trace-dfir/examples/sample_incident/logs/windows_security.xml","relative_path":"logs/windows_security.xml","evidence_type":"process","format_name":"windows_evtx_parser","source_platform":"windows","collection_method":"export_bundle","collected_at_utc":"2026-12-08T04:40:00Z","file_size":962,"sha256":"d816545f774de4406dd53c8ff3adaf6bca8d7f7de6da489403077ef76b60d2c7","parser_name":"windows_evtx_parser","parser_version":"2.0.0","integrity_status":"verified","events_extracted":2,"warnings":[]},{"evidence_id":"EV-000007","source_path":"/working_dir/c_48710b2ab5b04321/artifacts/file_generation/ttl=63d/intermediate/trace-dfir/examples/sample_incident/network/connections.json","relative_path":"network/connections.json","evidence_type":"network","format_name":"network_log_parser","source_platform":"linux","collection_method":"export_bundle","collected_at_utc":"2026-12-08T04:40:00Z","file_size":380,"sha256":"6cd384e3f2a7d10f0282923b146edf0650f7d43d8061207ef7cbb3e9c14710bb","parser_name":"network_log_parser","parser_version":"2.0.0","integrity_status":"verified","events_extracted":2,"warnings":[]}],"containment_actions":[{"action_id":"ACT-000001","timestamp_utc":"2026-12-08T04:35:12Z","operator":"ir-analyst","action_type":"process_freeze_and_vault","target_pid":4120,"target_ip":null,"original_path":"/tmp/.cache/payload.elf","vault_path":"/var/lib/trace/vault/2acd98bbb725335028da085e469806375a3b3ef3a44de0a2bd524126d7784b1c.quar","sha256_before_vault":"2acd98bbb725335028da085e469806375a3b3ef3a44de0a2bd524126d7784b1c","firewall_rule_added":"iptables -I OUTPUT -d 198.51.100.42 -j DROP","status":"completed","notes":"Frozen PID 4120, blocked 198.51.100.42, and vaulted payload"}],"findings":[{"finding_id":"FND-000001","title":"Process Execution Immediately Following nginx Crash","classification":"Crash-to-Execution Correlation","severity":"HIGH","status":"Strongly supported","description":"Service/application 'nginx' crashed at 2025-12-08T04:32:58Z, followed within 3.0s by new process execution (EVT-000010).","supporting_evidence_ids":["EV-000004"],"supporting_event_ids":["EVT-000009","EVT-000010"],"contradicting_or_limiting_evidence":null,"ml_assessment":null,"mitre_attack":["T1190","T1059","T1499"],"confidence_rationale":"Temporal proximity (<=15s) between crash telemetry and subsequent process start is directly observed across independent log records.","recommended_next_step":"Inspect crash dump/faulting module and verify whether post-crash child process matches expected service recovery behavior."},{"finding_id":"FND-000002","title":"Execution or Staging of Binary in Temporary Directory with High Entropy","classification":"Suspicious Binary / Execution Path","severity":"HIGH","status":"Strongly supported","description":"Observed activity involving temporary/staging paths (/tmp/.cache/payload.elf, C:\\Users\\svc_web\\AppData\\Local\\Temp\\updater.exe). Static analysis flagged high-entropy binaries: payload.elf (H=7.9526).","supporting_evidence_ids":["EV-000002","EV-000004","EV-000006"],"supporting_event_ids":["EVT-000010","EVT-000013"],"contradicting_or_limiting_evidence":null,"ml_assessment":null,"mitre_attack":["T1059.004","T1027"],"confidence_rationale":"Execution path and/or static SHA-256 + Shannon entropy (>=7.2) directly measured from collected evidence.","recommended_next_step":"Preserve binary in quarantine vault and perform isolated reverse engineering or hash lookup."},{"finding_id":"FND-000003","title":"Server or Application Spawning Command Shell / Script Interpreter","classification":"Suspicious Process Lineage","severity":"HIGH","status":"Strongly supported","description":"Detected 1 shell/interpreter process(es) spawned by server/application parents: sh (PID 4120, PPID 1600)","supporting_evidence_ids":["EV-000004"],"supporting_event_ids":["EVT-000010"],"contradicting_or_limiting_evidence":null,"ml_assessment":null,"mitre_attack":["T1059.004","T1059.001"],"confidence_rationale":"Parent-child PID linkage directly observed in normalized process telemetry.","recommended_next_step":"Review full command-line arguments and inspect parent service for RCE or web-shell indicators."},{"finding_id":"FND-000004","title":"Repeated Authentication Failures Followed by Successful Logon","classification":"Authentication / Credential Access","severity":"HIGH","status":"Strongly supported","description":"Observed 4 failed authentication attempt(s) across IP(s): 203.0.113.55. Subsequently observed 1 successful login(s) from matching IP(s).","supporting_evidence_ids":["EV-000003","EV-000005"],"supporting_event_ids":["EVT-000002","EVT-000003","EVT-000004","EVT-000011","EVT-000005"],"contradicting_or_limiting_evidence":null,"ml_assessment":null,"mitre_attack":["T1110","T1078"],"confidence_rationale":"Authentication failure and logon records directly observed in system/security logs.","recommended_next_step":"Verify source IP legitimacy, rotate affected credentials, and audit post-login commands."},{"finding_id":"FND-000005","title":"Privileged Execution / Escalation Telemetry Observed","classification":"Privilege Escalation","severity":"MEDIUM","status":"Observed","description":"Recorded 1 privilege elevation event(s) (sudo / special privileges).","supporting_evidence_ids":["EV-000003"],"supporting_event_ids":["EVT-000006"],"contradicting_or_limiting_evidence":null,"ml_assessment":null,"mitre_attack":["T1548.003"],"confidence_rationale":"Elevation events recorded in authentication/security telemetry.","recommended_next_step":"Confirm whether privileged commands were authorized by change management."},{"finding_id":"FND-000006","title":"Persistence Mechanism Creation or Modification","classification":"Persistence","severity":"HIGH","status":"Observed","description":"Detected 3 persistence-related artifact/event(s): [CRON] (root) CMD (/tmp/.cache/payload.elf); EventID=4698 (scheduled_task_created); [launchd] LaunchAgent com.example.helper loaded","supporting_evidence_ids":["EV-000003","EV-000005","EV-000006"],"supporting_event_ids":["EVT-000007","EVT-000014","EVT-000012"],"contradicting_or_limiting_evidence":null,"ml_assessment":null,"mitre_attack":["T1053.005","T1543.003","T1543.001"],"confidence_rationale":"Persistence configuration or creation event directly present in logs/plists.","recommended_next_step":"Audit target binary/script referenced by the scheduled task, service, or LaunchAgent."},{"finding_id":"FND-000007","title":"Suspicious External Network Activity / High-Entropy DNS","classification":"Command & Control / Potential Exfiltration","severity":"HIGH","status":"Suspected","description":"Flagged 1 network indicator(s): xj9k2m8q4z7p1w5v3n6b.example.net (High-entropy DNS label (4.3219 >= 3.8), possible DGA or DNS tunneling)","supporting_evidence_ids":["EV-000007"],"supporting_event_ids":["EVT-000016"],"contradicting_or_limiting_evidence":"Outbound transfer volume or high-entropy DNS alone does not confirm data exfiltration without packet payload inspection or file-access correlation.","ml_assessment":null,"mitre_attack":["T1071.001","T1071.004","T1041"],"confidence_rationale":"Network connection/DNS records observed, but payload contents were not captured; classified as Suspected per TRACE uncertainty policy.","recommended_next_step":"Check firewall/proxy logs, sinkhole suspicious external IPs, and inspect process socket descriptors."}],"timeline":[{"event_id":"EVT-000008","timestamp_original":"1765168375000000","timestamp_utc":"2025-12-08T04:32:55Z","timestamp_precision":"millisecond","source_platform":"linux","source_type":"process","event_type":"process_start","host_id":"prod-web-01","user":"www-data","process":{"pid":1600,"parent_pid":1,"name":"nginx","image_path":"/usr/sbin/nginx","command_line":null,"entropy":null,"signed":null},"network":null,"file":null,"severity":"info","summary":"[nginx] nginx worker started","raw_evidence_ref":"evidence://EV-000004","parser":{"name":"linux_journal_parser","version":"2.0.0"},"metadata":{}},{"event_id":"EVT-000009","timestamp_original":"1765168378000000","timestamp_utc":"2025-12-08T04:32:58Z","timestamp_precision":"millisecond","source_platform":"linux","source_type":"crash","event_type":"process_crash","host_id":"prod-web-01","user":"www-data","process":{"pid":1600,"parent_pid":1,"name":"nginx","image_path":"/usr/sbin/nginx","command_line":null,"entropy":null,"signed":null},"network":null,"file":null,"severity":"high","summary":"[nginx] nginx segfault at 00007f9a ip 000055a1 sp 00007ffd error 4 (core dumped)","raw_evidence_ref":"evidence://EV-000004","parser":{"name":"linux_journal_parser","version":"2.0.0"},"metadata":{}},{"event_id":"EVT-000010","timestamp_original":"1765168381000000","timestamp_utc":"2025-12-08T04:33:01Z","timestamp_precision":"millisecond","source_platform":"linux","source_type":"process","event_type":"process_start","host_id":"prod-web-01","user":"www-data","process":{"pid":4120,"parent_pid":1600,"name":"sh","image_path":"/tmp/.cache/payload.elf","command_line":"/tmp/.cache/payload.elf --beacon","entropy":null,"signed":null},"network":null,"file":null,"severity":"info","summary":"[sh] spawned child shell /tmp/.cache/payload.elf","raw_evidence_ref":"evidence://EV-000004","parser":{"name":"linux_journal_parser","version":"2.0.0"},"metadata":{}},{"event_id":"EVT-000002","timestamp_original":"Dec  8 04:30:01","timestamp_utc":"2026-12-08T04:30:01Z","timestamp_precision":"second","source_platform":"linux","source_type":"auth","event_type":"auth_failure","host_id":"prod-web-01","user":"admin","process":{"pid":2100,"parent_pid":null,"name":"sshd","image_path":null,"command_line":null,"entropy":null,"signed":null},"network":{"local_ip":null,"local_port":null,"remote_ip":"203.0.113.55","remote_port":null,"protocol":null,"domain":null,"bytes_out":null,"bytes_in":null},"file":null,"severity":"medium","summary":"[sshd] Failed password for invalid user admin from 203.0.113.55 port 51200 ssh2","raw_evidence_ref":"evidence://EV-000003","parser":{"name":"linux_syslog_parser","version":"2.0.0"},"metadata":{}},{"event_id":"EVT-000003","timestamp_original":"Dec  8 04:30:04","timestamp_utc":"2026-12-08T04:30:04Z","timestamp_precision":"second","source_platform":"linux","source_type":"auth","event_type":"auth_failure","host_id":"prod-web-01","user":"admin","process":{"pid":2100,"parent_pid":null,"name":"sshd","image_path":null,"command_line":null,"entropy":null,"signed":null},"network":{"local_ip":null,"local_port":null,"remote_ip":"203.0.113.55","remote_port":null,"protocol":null,"domain":null,"bytes_out":null,"bytes_in":null},"file":null,"severity":"medium","summary":"[sshd] Failed password for invalid user admin from 203.0.113.55 port 51201 ssh2","raw_evidence_ref":"evidence://EV-000003","parser":{"name":"linux_syslog_parser","version":"2.0.0"},"metadata":{}},{"event_id":"EVT-000004","timestamp_original":"Dec  8 04:30:07","timestamp_utc":"2026-12-08T04:30:07Z","timestamp_precision":"second","source_platform":"linux","source_type":"auth","event_type":"auth_failure","host_id":"prod-web-01","user":"deploy","process":{"pid":2100,"parent_pid":null,"name":"sshd","image_path":null,"command_line":null,"entropy":null,"signed":null},"network":{"local_ip":null,"local_port":null,"remote_ip":"203.0.113.55","remote_port":null,"protocol":null,"domain":null,"bytes_out":null,"bytes_in":null},"file":null,"severity":"medium","summary":"[sshd] Failed password for deploy from 203.0.113.55 port 51202 ssh2","raw_evidence_ref":"evidence://EV-000003","parser":{"name":"linux_syslog_parser","version":"2.0.0"},"metadata":{}},{"event_id":"EVT-000005","timestamp_original":"Dec  8 04:30:12","timestamp_utc":"2026-12-08T04:30:12Z","timestamp_precision":"second","source_platform":"linux","source_type":"auth","event_type":"auth_success","host_id":"prod-web-01","user":"deploy","process":{"pid":2105,"parent_pid":null,"name":"sshd","image_path":null,"command_line":null,"entropy":null,"signed":null},"network":{"local_ip":null,"local_port":null,"remote_ip":"203.0.113.55","remote_port":null,"protocol":null,"domain":null,"bytes_out":null,"bytes_in":null},"file":null,"severity":"info","summary":"[sshd] Accepted password for deploy from 203.0.113.55 port 51210 ssh2","raw_evidence_ref":"evidence://EV-000003","parser":{"name":"linux_syslog_parser","version":"2.0.0"},"metadata":{}},{"event_id":"EVT-000006","timestamp_original":"Dec  8 04:31:00","timestamp_utc":"2026-12-08T04:31:00Z","timestamp_precision":"second","source_platform":"linux","source_type":"auth","event_type":"privilege_escalation","host_id":"prod-web-01","user":"deploy","process":{"pid":2150,"parent_pid":null,"name":"sudo","image_path":null,"command_line":null,"entropy":null,"signed":null},"network":null,"file":null,"severity":"medium","summary":"[sudo] deploy : TTY=pts/0 ; PWD=/home/deploy ; USER=root ; COMMAND=/usr/bin/crontab -e","raw_evidence_ref":"evidence://EV-000003","parser":{"name":"linux_syslog_parser","version":"2.0.0"},"metadata":{}},{"event_id":"EVT-000007","timestamp_original":"Dec  8 04:31:15","timestamp_utc":"2026-12-08T04:31:15Z","timestamp_precision":"second","source_platform":"linux","source_type":"persistence","event_type":"persistence_event","host_id":"prod-web-01","user":null,"process":{"pid":2160,"parent_pid":null,"name":"CRON","image_path":null,"command_line":null,"entropy":null,"signed":null},"network":null,"file":null,"severity":"medium","summary":"[CRON] (root) CMD (/tmp/.cache/payload.elf)","raw_evidence_ref":"evidence://EV-000003","parser":{"name":"linux_syslog_parser","version":"2.0.0"},"metadata":{}},{"event_id":"EVT-000015","timestamp_original":"2026-12-08T04:33:05Z","timestamp_utc":"2026-12-08T04:33:05Z","timestamp_precision":"second","source_platform":"linux","source_type":"network","event_type":"network_connect","host_id":"prod-web-01","user":null,"process":{"pid":4120,"parent_pid":null,"name":"payload.elf","image_path":null,"command_line":null,"entropy":null,"signed":null},"network":{"local_ip":null,"local_port":null,"remote_ip":"198.51.100.42","remote_port":4444,"protocol":"tcp","domain":null,"bytes_out":8450000,"bytes_in":null},"file":null,"severity":"medium","summary":"[network_connect] payload.elf -> 198.51.100.42:4444 (8450000 bytes out)","raw_evidence_ref":"evidence://EV-000007","parser":{"name":"network_log_parser","version":"2.0.0"},"metadata":{}},{"event_id":"EVT-000016","timestamp_original":"2026-12-08T04:33:08Z","timestamp_utc":"2026-12-08T04:33:08Z","timestamp_precision":"second","source_platform":"linux","source_type":"network","event_type":"dns_query","host_id":"prod-web-01","user":null,"process":{"pid":4120,"parent_pid":null,"name":"payload.elf","image_path":null,"command_line":null,"entropy":null,"signed":null},"network":{"local_ip":null,"local_port":null,"remote_ip":null,"remote_port":null,"protocol":null,"domain":"xj9k2m8q4z7p1w5v3n6b.example.net","bytes_out":null,"bytes_in":null},"file":null,"severity":"info","summary":"[dns_query] payload.elf -> xj9k2m8q4z7p1w5v3n6b.example.net","raw_evidence_ref":"evidence://EV-000007","parser":{"name":"network_log_parser","version":"2.0.0"},"metadata":{}},{"event_id":"EVT-000013","timestamp_original":"2026-12-08T04:33:10Z","timestamp_utc":"2026-12-08T04:33:10Z","timestamp_precision":"second","source_platform":"windows","source_type":"process","event_type":"process_start","host_id":"WIN-APP-02","user":"svc_web","process":{"pid":4256,"parent_pid":1600,"name":"C:\\Users\\svc_web\\AppData\\Local\\Temp\\updater.exe","image_path":"C:\\Users\\svc_web\\AppData\\Local\\Temp\\updater.exe","command_line":"updater.exe -enc SQBFAFgA","entropy":null,"signed":null},"network":null,"file":null,"severity":"info","summary":"EventID=4688 (process_start) proc=C:\\Users\\svc_web\\AppData\\Local\\Temp\\updater.exe cmd=updater.exe -enc SQBFAFgA","raw_evidence_ref":"evidence://EV-000006","parser":{"name":"windows_evtx_parser","version":"2.0.0"},"metadata":{"event_id_num":4688}},{"event_id":"EVT-000014","timestamp_original":"2026-12-08T04:33:45Z","timestamp_utc":"2026-12-08T04:33:45Z","timestamp_precision":"second","source_platform":"windows","source_type":"persistence","event_type":"scheduled_task_created","host_id":"WIN-APP-02","user":"svc_web","process":null,"network":null,"file":null,"severity":"high","summary":"EventID=4698 (scheduled_task_created)","raw_evidence_ref":"evidence://EV-000006","parser":{"name":"windows_evtx_parser","version":"2.0.0"},"metadata":{"event_id_num":4698,"TaskName":"\\Microsoft\\Windows\\UpdateCheckTask"}},{"event_id":"EVT-000011","timestamp_original":"2026-12-08T04:34:00Z","timestamp_utc":"2026-12-08T04:34:00Z","timestamp_precision":"second","source_platform":"macos","source_type":"auth","event_type":"auth_failure","host_id":"mac-dev-03","user":null,"process":{"pid":880,"parent_pid":1,"name":"sshd","image_path":"/usr/sbin/sshd","command_line":null,"entropy":null,"signed":null},"network":null,"file":null,"severity":"medium","summary":"[sshd] auth failed for user analyst","raw_evidence_ref":"evidence://EV-000005","parser":{"name":"macos_unified_log_parser","version":"2.0.0"},"metadata":{}},{"event_id":"EVT-000012","timestamp_original":"2026-12-08T04:34:10Z","timestamp_utc":"2026-12-08T04:34:10Z","timestamp_precision":"second","source_platform":"macos","source_type":"persistence","event_type":"launchd_event","host_id":"mac-dev-03","user":null,"process":{"pid":1,"parent_pid":0,"name":"launchd","image_path":"/sbin/launchd","command_line":null,"entropy":null,"signed":null},"network":null,"file":null,"severity":"medium","summary":"[launchd] LaunchAgent com.example.helper loaded","raw_evidence_ref":"evidence://EV-000005","parser":{"name":"macos_unified_log_parser","version":"2.0.0"},"metadata":{}},{"event_id":"EVT-000001","timestamp_original":"2026-12-08T04:34:20Z","timestamp_utc":"2026-12-08T04:34:20Z","timestamp_precision":"second","source_platform":"macos","source_type":"crash","event_type":"process_crash","host_id":"prod-web-01","user":null,"process":{"pid":912,"parent_pid":1,"name":"WorkerDaemon","image_path":null,"command_line":null,"entropy":null,"signed":null},"network":null,"file":null,"severity":"high","summary":"macOS crash: WorkerDaemon (PID 912) signal/exception=EXC_BAD_ACCESS","raw_evidence_ref":"evidence://EV-000001","parser":{"name":"macos_diagnostic_parser","version":"2.0.0"},"metadata":{"FaultingModuleName":"libcrypto_custom.dylib","ExceptionCode":"EXC_BAD_ACCESS"}}],"attack_chain":[{"tactic_id":"TA0001","tactic_name":"Initial Access","status":"Strongly supported","techniques":["T1078","T1190"],"supporting_finding_ids":["FND-000001","FND-000004"],"supporting_evidence_ids":["EV-000003","EV-000004","EV-000005"],"summary":"Process Execution Immediately Following nginx Crash; Repeated Authentication Failures Followed by Successful Logon"},{"tactic_id":"TA0002","tactic_name":"Execution","status":"Strongly supported","techniques":["T1059","T1059.001","T1059.004"],"supporting_finding_ids":["FND-000001","FND-000002","FND-000003","FND-000003"],"supporting_evidence_ids":["EV-000002","EV-000004","EV-000006"],"summary":"Process Execution Immediately Following nginx Crash; Execution or Staging of Binary in Temporary Directory with High Entropy; Server or Application Spawning Command Shell / Script Interpreter"},{"tactic_id":"TA0003","tactic_name":"Persistence","status":"Observed","techniques":["T1053.005","T1543.001","T1543.003"],"supporting_finding_ids":["FND-000006","FND-000006","FND-000006"],"supporting_evidence_ids":["EV-000003","EV-000005","EV-000006"],"summary":"Persistence Mechanism Creation or Modification; Persistence Mechanism Creation or Modification; Persistence Mechanism Creation or Modification"},{"tactic_id":"TA0004","tactic_name":"Privilege Escalation","status":"Observed","techniques":["T1548.003"],"supporting_finding_ids":["FND-000005"],"supporting_evidence_ids":["EV-000003"],"summary":"Privileged Execution / Escalation Telemetry Observed"},{"tactic_id":"TA0005","tactic_name":"Defense Evasion","status":"Strongly supported","techniques":["T1027"],"supporting_finding_ids":["FND-000002"],"supporting_evidence_ids":["EV-000002","EV-000004","EV-000006"],"summary":"Execution or Staging of Binary in Temporary Directory with High Entropy"},{"tactic_id":"TA0006","tactic_name":"Credential Access","status":"Strongly supported","techniques":["T1110"],"supporting_finding_ids":["FND-000004"],"supporting_evidence_ids":["EV-000003","EV-000005"],"summary":"Repeated Authentication Failures Followed by Successful Logon"},{"tactic_id":"TA0007","tactic_name":"Discovery","status":"Not observed","techniques":[],"supporting_finding_ids":[],"supporting_evidence_ids":[],"summary":"No telemetry in the analyzed bundle supported Discovery."},{"tactic_id":"TA0008","tactic_name":"Lateral Movement","status":"Not observed","techniques":[],"supporting_finding_ids":[],"supporting_evidence_ids":[],"summary":"No telemetry in the analyzed bundle supported Lateral Movement."},{"tactic_id":"TA0011","tactic_name":"Command and Control","status":"Suspected","techniques":["T1071.001","T1071.004"],"supporting_finding_ids":["FND-000007","FND-000007"],"supporting_evidence_ids":["EV-000007"],"summary":"Suspicious External Network Activity / High-Entropy DNS; Suspicious External Network Activity / High-Entropy DNS"},{"tactic_id":"TA0009","tactic_name":"Collection","status":"Not observed","techniques":[],"supporting_finding_ids":[],"supporting_evidence_ids":[],"summary":"No telemetry in the analyzed bundle supported Collection."},{"tactic_id":"TA0010","tactic_name":"Exfiltration","status":"Suspected","techniques":["T1041"],"supporting_finding_ids":["FND-000007"],"supporting_evidence_ids":["EV-000007"],"summary":"Suspicious External Network Activity / High-Entropy DNS"},{"tactic_id":"TA0040","tactic_name":"Impact","status":"Strongly supported","techniques":["T1499"],"supporting_finding_ids":["FND-000001"],"supporting_evidence_ids":["EV-000004"],"summary":"Process Execution Immediately Following nginx Crash"}],"crash_analyses":[{"event_id":"EVT-000009","timestamp_utc":"2025-12-08T04:32:58Z","platform":"linux","process_name":"nginx","pid":1600,"faulting_module":null,"signal_or_exception":null,"raw_evidence_ref":"evidence://EV-000004","correlated_post_crash_events":["EVT-000010"],"notes":"1 process launch(es) observed within 15s post-crash"},{"event_id":"EVT-000001","timestamp_utc":"2026-12-08T04:34:20Z","platform":"macos","process_name":"WorkerDaemon","pid":912,"faulting_module":"libcrypto_custom.dylib","signal_or_exception":"EXC_BAD_ACCESS","raw_evidence_ref":"evidence://EV-000001","correlated_post_crash_events":[],"notes":"No immediate post-crash process launch observed within 15s"}],"executable_analyses":[{"evidence_id":"EV-000002","file_path":"/working_dir/c_48710b2ab5b04321/artifacts/file_generation/ttl=63d/intermediate/trace-dfir/examples/sample_incident/files/payload.elf","file_name":"payload.elf","file_size":4120,"sha256":"2acd98bbb725335028da085e469806375a3b3ef3a44de0a2bd524126d7784b1c","sha1":"3e1ffe031647f5aca45b8988dcd32affcd89b01d","md5":"d1bb6423ff15f31c055ff13dd1319447","binary_format":"ELF (Linux/UNIX Executable)","architecture":"x86_64 (64-bit)","shannon_entropy":7.9526,"high_entropy_flag":true,"signed":null,"signature_detail":"ELF binaries do not embed Authenticode; check package/IMA signatures","sections":[],"suspicious_indicators":["High Shannon entropy (7.9526 >= 7.2) suggesting packing, encryption, or obfuscation"]}],"network_indicators":[{"indicator":"xj9k2m8q4z7p1w5v3n6b.example.net","indicator_type":"domain","connection_count":1,"bytes_out_total":0,"ports":[],"associated_processes":["payload.elf"],"entropy":4.3219,"flagged":true,"flag_reason":"High-entropy DNS label (4.3219 >= 3.8), possible DGA or DNS tunneling","evidence_ids":["EV-000007"]},{"indicator":"203.0.113.55","indicator_type":"ip","connection_count":4,"bytes_out_total":0,"ports":[],"associated_processes":["sshd"],"entropy":null,"flagged":false,"flag_reason":null,"evidence_ids":["EV-000003"]},{"indicator":"198.51.100.42","indicator_type":"ip","connection_count":1,"bytes_out_total":8450000,"ports":[4444],"associated_processes":["payload.elf"],"entropy":null,"flagged":false,"flag_reason":null,"evidence_ids":["EV-000007"]}],"behavioral_features":{"exec_from_temp_dir":1.0,"crash_to_spawn_delta_sec":3.0,"max_binary_entropy":7.9526,"suspicious_parent_child_count":1.0,"auth_failure_count":4.0,"persistence_event_count":3.0,"unique_external_ips":0.0,"max_dns_entropy":4.3219,"total_bytes_out_mb":8.059},"ml_model_info":null,"llm_narrative":null,"evidence_gaps":["Unavailable source [linux] /var/log/audit/audit.log: auditd service not enabled on evident host"],"recommended_next_steps":["Inspect crash dump/faulting module and verify whether post-crash child process matches expected service recovery behavior.","Preserve binary in quarantine vault and perform isolated reverse engineering or hash lookup.","Review full command-line arguments and inspect parent service for RCE or web-shell indicators.","Verify source IP legitimacy, rotate affected credentials, and audit post-login commands.","Confirm whether privileged commands were authorized by change management.","Audit target binary/script referenced by the scheduled task, service, or LaunchAgent.","Check firewall/proxy logs, sinkhole suspicious external IPs, and inspect process socket descriptors."],"parser_diagnostics":[]}</script>
+<script>
+  const TRACE_DATA = JSON.parse(document.getElementById("trace-report-json").textContent);
+
+  function esc(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function renderTimeline() {
+    const q = (document.getElementById("tl-search").value || "").toLowerCase();
+    const plat = document.getElementById("tl-platform").value;
+    const sev = document.getElementById("tl-severity").value;
+    const tbody = document.getElementById("tl-body");
+    const rows = [];
+    for (const ev of TRACE_DATA.timeline || []) {
+      if (plat && ev.source_platform !== plat) continue;
+      if (sev && (ev.severity || "").toLowerCase() !== sev) continue;
+      const hay = `${ev.event_id} ${ev.summary} ${ev.user || ""} ${ev.event_type}`.toLowerCase();
+      if (q && !hay.includes(q)) continue;
+      const sevUpper = (ev.severity || "INFO").toUpperCase();
+      rows.push(
+        `<tr>` +
+        `<td class="mono">${esc(ev.event_id)}</td>` +
+        `<td class="mono">${esc(ev.timestamp_utc)}</td>` +
+        `<td>${esc(ev.source_platform)}</td>` +
+        `<td class="mono">${esc(ev.event_type)}</td>` +
+        `<td><span class="badge sev-${esc(sevUpper)}">${esc(sevUpper)}</span></td>` +
+        `<td>${esc(ev.summary)}</td>` +
+        `<td class="mono">${esc(ev.raw_evidence_ref)}</td>` +
+        `</tr>`
+      );
+      if (rows.length >= 500) break;
+    }
+    tbody.innerHTML = rows.length ? rows.join("") : `<tr><td colspan="7" class="muted">No matching timeline events.</td></tr>`;
+  }
+
+  function downloadJson() {
+    const blob = new Blob([JSON.stringify(TRACE_DATA, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `${TRACE_DATA.case_id || "trace"}_${TRACE_DATA.report_id || "report"}.json`;
+    a.click();
+  }
+
+  renderTimeline();
+</script>
+</body>
+</html>

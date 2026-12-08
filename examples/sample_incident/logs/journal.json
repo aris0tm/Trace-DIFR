@@ -1,0 +1,5 @@
+[
+  {"__REALTIME_TIMESTAMP": "1765168375000000", "_HOSTNAME": "prod-web-01", "_COMM": "nginx", "_PID": 1600, "_PPID": 1, "_EXE": "/usr/sbin/nginx", "_UID": "www-data", "event_type": "process_start", "source_type": "process", "MESSAGE": "nginx worker started"},
+  {"__REALTIME_TIMESTAMP": "1765168378000000", "_HOSTNAME": "prod-web-01", "_COMM": "nginx", "_PID": 1600, "_PPID": 1, "_EXE": "/usr/sbin/nginx", "_UID": "www-data", "MESSAGE": "nginx segfault at 00007f9a ip 000055a1 sp 00007ffd error 4 (core dumped)"},
+  {"__REALTIME_TIMESTAMP": "1765168381000000", "_HOSTNAME": "prod-web-01", "_COMM": "sh", "_PID": 4120, "_PPID": 1600, "_EXE": "/tmp/.cache/payload.elf", "_CMDLINE": "/tmp/.cache/payload.elf --beacon", "_UID": "www-data", "event_type": "process_start", "source_type": "process", "MESSAGE": "spawned child shell /tmp/.cache/payload.elf"}
+]

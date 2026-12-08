@@ -1,0 +1,22 @@
+pkgname=trace-dfir
+pkgver=2.0.0
+pkgrel=1
+pkgdesc="TRACE: Lightweight cross-platform DFIR & tactical containment CLI"
+arch=('any')
+license=('Apache-2.0')
+depends=('python' 'python-pydantic' 'python-jinja' 'python-cryptography' 'nftables')
+optdepends=('python-orjson: faster JSON serialization' 'python-onnxruntime: sideloaded ML scoring')
+makedepends=('python-build' 'python-installer' 'python-wheel')
+source=("$pkgname-$pkgver.tar.gz")
+sha256sums=('SKIP')
+
+build() {
+  cd "$srcdir/$pkgname-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "$srcdir/$pkgname-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -dm700 "$pkgdir/var/lib/trace/vault"
+}

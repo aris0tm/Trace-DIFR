@@ -1,0 +1,9 @@
+{"app_name": "WorkerDaemon", "timestamp": "2026-12-08 04:34:20.000000+0000"}
+{
+  "procName": "WorkerDaemon",
+  "pid": 912,
+  "parentPid": 1,
+  "captureTime": "2026-12-08T04:34:20Z",
+  "exception": {"type": "EXC_BAD_ACCESS", "signal": "SIGSEGV"},
+  "usedImages": [{"name": "libcrypto_custom.dylib", "path": "/tmp/libcrypto_custom.dylib"}]
+}

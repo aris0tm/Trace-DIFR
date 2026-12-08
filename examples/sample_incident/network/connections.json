@@ -1,0 +1,4 @@
+[
+  {"timestamp": "2026-12-08T04:33:05Z", "platform": "linux", "process_name": "payload.elf", "pid": 4120, "remote_ip": "198.51.100.42", "remote_port": 4444, "protocol": "tcp", "bytes_out": 8450000},
+  {"timestamp": "2026-12-08T04:33:08Z", "platform": "linux", "process_name": "payload.elf", "pid": 4120, "domain": "xj9k2m8q4z7p1w5v3n6b.example.net", "event_type": "dns_query"}
+]

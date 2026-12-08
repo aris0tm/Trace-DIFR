@@ -1,0 +1,11 @@
+Package: trace-dfir
+Version: 2.0.0
+Section: admin
+Priority: optional
+Architecture: all
+Depends: python3 (>= 3.10), python3-pydantic, python3-jinja2, python3-cryptography, iptables
+Recommends: python3-orjson, python3-onnxruntime
+Maintainer: TRACE Maintainers <trace-dev@example.org>
+Description: TRACE v2.0 - Cross-Platform DFIR & Tactical Containment CLI
+ Lightweight on-demand digital forensics, log correlation, static binary
+ inspection, and offline HTML/JSON incident reporting utility.

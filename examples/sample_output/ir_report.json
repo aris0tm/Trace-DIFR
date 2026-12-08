@@ -1,0 +1,1195 @@
+{
+  "report_id": "RPT-A12A8547",
+  "generated_at_utc": "2026-12-08T17:09:48Z",
+  "tool_name": "TRACE",
+  "tool_version": "2.0.0",
+  "operator": "ir-analyst",
+  "case_id": "INC-2026-1208",
+  "investigation_mode": "Stage 2 Export / Analyst",
+  "target_platforms": [
+    "elf",
+    "linux",
+    "macos",
+    "windows"
+  ],
+  "host_metadata": {
+    "hostname": "prod-web-01",
+    "platform": "linux",
+    "operator": "ir-analyst",
+    "os_release": "Linux 6.6.0-amd64",
+    "collected_at_utc": "2026-12-08T04:40:00Z",
+    "unavailable_sources": [
+      {
+        "source_name": "/var/log/audit/audit.log",
+        "platform": "linux",
+        "reason": "auditd service not enabled on evident host"
+      }
+    ]
+  },
+  "executive_summary": "TRACE v2.0.0 analyzed 7 evidence artifact(s) and 16 normalized event(s) from prod-web-01 (elf, linux, macos, windows) in Stage 2 Export / Analyst mode. Analysis identified 7 finding(s) (0 Critical, 6 High, 1 Medium), including: Process Execution Immediately Following nginx Crash; Execution or Staging of Binary in Temporary Directory with High Entropy; Server or Application Spawning Command Shell / Script Interpreter. Supported MITRE ATT&CK tactics: Initial Access, Execution, Persistence, Privilege Escalation, Defense Evasion, Credential Access, Command and Control, Exfiltration, Impact. Containment actions recorded: 1.",
+  "scope_statement": "On-demand DFIR triage covering 7 source artifact(s) across platform(s): elf, linux, macos, windows. 1 telemetry source(s) were reported unavailable.",
+  "unavailable_sources": [
+    {
+      "source_name": "/var/log/audit/audit.log",
+      "platform": "linux",
+      "reason": "auditd service not enabled on evident host"
+    }
+  ],
+  "evidence_inventory": [
+    {
+      "evidence_id": "EV-000001",
+      "source_path": "/working_dir/c_48710b2ab5b04321/artifacts/file_generation/ttl=63d/intermediate/trace-dfir/examples/sample_incident/crashes/worker.ips",
+      "relative_path": "crashes/worker.ips",
+      "evidence_type": "crash",
+      "format_name": "macos_diagnostic_parser",
+      "source_platform": "macos",
+      "collection_method": "export_bundle",
+      "collected_at_utc": "2026-12-08T04:40:00Z",
+      "file_size": 340,
+      "sha256": "b6440a288e01832a79bfc4d14565cd0d426a55a376f151948b83bb02a2eecd3e",
+      "parser_name": "macos_diagnostic_parser",
+      "parser_version": "2.0.0",
+      "integrity_status": "verified",
+      "events_extracted": 1,
+      "warnings": []
+    },
+    {
+      "evidence_id": "EV-000002",
+      "source_path": "/working_dir/c_48710b2ab5b04321/artifacts/file_generation/ttl=63d/intermediate/trace-dfir/examples/sample_incident/files/payload.elf",
+      "relative_path": "files/payload.elf",
+      "evidence_type": "executable",
+      "format_name": "ELF (Linux/UNIX Executable)",
+      "source_platform": "linux",
+      "collection_method": "export_bundle",
+      "collected_at_utc": "2026-12-08T04:40:00Z",
+      "file_size": 4120,
+      "sha256": "2acd98bbb725335028da085e469806375a3b3ef3a44de0a2bd524126d7784b1c",
+      "parser_name": "static_executable_analyzer",
+      "parser_version": "2.0.0",
+      "integrity_status": "verified",
+      "events_extracted": 0,
+      "warnings": []
+    },
+    {
+      "evidence_id": "EV-000003",
+      "source_path": "/working_dir/c_48710b2ab5b04321/artifacts/file_generation/ttl=63d/intermediate/trace-dfir/examples/sample_incident/logs/auth.log",
+      "relative_path": "logs/auth.log",
+      "evidence_type": "auth",
+      "format_name": "linux_syslog_parser",
+      "source_platform": "linux",
+      "collection_method": "export_bundle",
+      "collected_at_utc": "2026-12-08T04:40:00Z",
+      "file_size": 629,
+      "sha256": "609fd7cb6f6dba4dbdc8e15dccbcc944467bec302c12c08ac22a4aed2c1c7279",
+      "parser_name": "linux_syslog_parser",
+      "parser_version": "2.0.0",
+      "integrity_status": "verified",
+      "events_extracted": 6,
+      "warnings": []
+    },
+    {
+      "evidence_id": "EV-000004",
+      "source_path": "/working_dir/c_48710b2ab5b04321/artifacts/file_generation/ttl=63d/intermediate/trace-dfir/examples/sample_incident/logs/journal.json",
+      "relative_path": "logs/journal.json",
+      "evidence_type": "process",
+      "format_name": "linux_journal_parser",
+      "source_platform": "linux",
+      "collection_method": "export_bundle",
+      "collected_at_utc": "2026-12-08T04:40:00Z",
+      "file_size": 854,
+      "sha256": "3724643a531d99cde4b18d006cde1b3640cf45603e95152ff6bf19e0c6f4cb82",
+      "parser_name": "linux_journal_parser",
+      "parser_version": "2.0.0",
+      "integrity_status": "verified",
+      "events_extracted": 3,
+      "warnings": []
+    },
+    {
+      "evidence_id": "EV-000005",
+      "source_path": "/working_dir/c_48710b2ab5b04321/artifacts/file_generation/ttl=63d/intermediate/trace-dfir/examples/sample_incident/logs/macos_unified.ndjson",
+      "relative_path": "logs/macos_unified.ndjson",
+      "evidence_type": "auth",
+      "format_name": "macos_unified_log_parser",
+      "source_platform": "macos",
+      "collection_method": "export_bundle",
+      "collected_at_utc": "2026-12-08T04:40:00Z",
+      "file_size": 378,
+      "sha256": "a2eb3ff7cacd9f106368ef63a14cdb0d134a3d4406fdbae852a03919bbcb31ce",
+      "parser_name": "macos_unified_log_parser",
+      "parser_version": "2.0.0",
+      "integrity_status": "verified",
+      "events_extracted": 2,
+      "warnings": []
+    },
+    {
+      "evidence_id": "EV-000006",
+      "source_path": "/working_dir/c_48710b2ab5b04321/artifacts/file_generation/ttl=63d/intermediate/trace-dfir/examples/sample_incident/logs/windows_security.xml",
+      "relative_path": "logs/windows_security.xml",
+      "evidence_type": "process",
+      "format_name": "windows_evtx_parser",
+      "source_platform": "windows",
+      "collection_method": "export_bundle",
+      "collected_at_utc": "2026-12-08T04:40:00Z",
+      "file_size": 962,
+      "sha256": "d816545f774de4406dd53c8ff3adaf6bca8d7f7de6da489403077ef76b60d2c7",
+      "parser_name": "windows_evtx_parser",
+      "parser_version": "2.0.0",
+      "integrity_status": "verified",
+      "events_extracted": 2,
+      "warnings": []
+    },
+    {
+      "evidence_id": "EV-000007",
+      "source_path": "/working_dir/c_48710b2ab5b04321/artifacts/file_generation/ttl=63d/intermediate/trace-dfir/examples/sample_incident/network/connections.json",
+      "relative_path": "network/connections.json",
+      "evidence_type": "network",
+      "format_name": "network_log_parser",
+      "source_platform": "linux",
+      "collection_method": "export_bundle",
+      "collected_at_utc": "2026-12-08T04:40:00Z",
+      "file_size": 380,
+      "sha256": "6cd384e3f2a7d10f0282923b146edf0650f7d43d8061207ef7cbb3e9c14710bb",
+      "parser_name": "network_log_parser",
+      "parser_version": "2.0.0",
+      "integrity_status": "verified",
+      "events_extracted": 2,
+      "warnings": []
+    }
+  ],
+  "containment_actions": [
+    {
+      "action_id": "ACT-000001",
+      "timestamp_utc": "2026-12-08T04:35:12Z",
+      "operator": "ir-analyst",
+      "action_type": "process_freeze_and_vault",
+      "target_pid": 4120,
+      "target_ip": null,
+      "original_path": "/tmp/.cache/payload.elf",
+      "vault_path": "/var/lib/trace/vault/2acd98bbb725335028da085e469806375a3b3ef3a44de0a2bd524126d7784b1c.quar",
+      "sha256_before_vault": "2acd98bbb725335028da085e469806375a3b3ef3a44de0a2bd524126d7784b1c",
+      "firewall_rule_added": "iptables -I OUTPUT -d 198.51.100.42 -j DROP",
+      "status": "completed",
+      "notes": "Frozen PID 4120, blocked 198.51.100.42, and vaulted payload"
+    }
+  ],
+  "findings": [
+    {
+      "finding_id": "FND-000001",
+      "title": "Process Execution Immediately Following nginx Crash",
+      "classification": "Crash-to-Execution Correlation",
+      "severity": "HIGH",
+      "status": "Strongly supported",
+      "description": "Service/application 'nginx' crashed at 2025-12-08T04:32:58Z, followed within 3.0s by new process execution (EVT-000010).",
+      "supporting_evidence_ids": [
+        "EV-000004"
+      ],
+      "supporting_event_ids": [
+        "EVT-000009",
+        "EVT-000010"
+      ],
+      "contradicting_or_limiting_evidence": null,
+      "ml_assessment": null,
+      "mitre_attack": [
+        "T1190",
+        "T1059",
+        "T1499"
+      ],
+      "confidence_rationale": "Temporal proximity (<=15s) between crash telemetry and subsequent process start is directly observed across independent log records.",
+      "recommended_next_step": "Inspect crash dump/faulting module and verify whether post-crash child process matches expected service recovery behavior."
+    },
+    {
+      "finding_id": "FND-000002",
+      "title": "Execution or Staging of Binary in Temporary Directory with High Entropy",
+      "classification": "Suspicious Binary / Execution Path",
+      "severity": "HIGH",
+      "status": "Strongly supported",
+      "description": "Observed activity involving temporary/staging paths (/tmp/.cache/payload.elf, C:\\Users\\svc_web\\AppData\\Local\\Temp\\updater.exe). Static analysis flagged high-entropy binaries: payload.elf (H=7.9526).",
+      "supporting_evidence_ids": [
+        "EV-000002",
+        "EV-000004",
+        "EV-000006"
+      ],
+      "supporting_event_ids": [
+        "EVT-000010",
+        "EVT-000013"
+      ],
+      "contradicting_or_limiting_evidence": null,
+      "ml_assessment": null,
+      "mitre_attack": [
+        "T1059.004",
+        "T1027"
+      ],
+      "confidence_rationale": "Execution path and/or static SHA-256 + Shannon entropy (>=7.2) directly measured from collected evidence.",
+      "recommended_next_step": "Preserve binary in quarantine vault and perform isolated reverse engineering or hash lookup."
+    },
+    {
+      "finding_id": "FND-000003",
+      "title": "Server or Application Spawning Command Shell / Script Interpreter",
+      "classification": "Suspicious Process Lineage",
+      "severity": "HIGH",
+      "status": "Strongly supported",
+      "description": "Detected 1 shell/interpreter process(es) spawned by server/application parents: sh (PID 4120, PPID 1600)",
+      "supporting_evidence_ids": [
+        "EV-000004"
+      ],
+      "supporting_event_ids": [
+        "EVT-000010"
+      ],
+      "contradicting_or_limiting_evidence": null,
+      "ml_assessment": null,
+      "mitre_attack": [
+        "T1059.004",
+        "T1059.001"
+      ],
+      "confidence_rationale": "Parent-child PID linkage directly observed in normalized process telemetry.",
+      "recommended_next_step": "Review full command-line arguments and inspect parent service for RCE or web-shell indicators."
+    },
+    {
+      "finding_id": "FND-000004",
+      "title": "Repeated Authentication Failures Followed by Successful Logon",
+      "classification": "Authentication / Credential Access",
+      "severity": "HIGH",
+      "status": "Strongly supported",
+      "description": "Observed 4 failed authentication attempt(s) across IP(s): 203.0.113.55. Subsequently observed 1 successful login(s) from matching IP(s).",
+      "supporting_evidence_ids": [
+        "EV-000003",
+        "EV-000005"
+      ],
+      "supporting_event_ids": [
+        "EVT-000002",
+        "EVT-000003",
+        "EVT-000004",
+        "EVT-000011",
+        "EVT-000005"
+      ],
+      "contradicting_or_limiting_evidence": null,
+      "ml_assessment": null,
+      "mitre_attack": [
+        "T1110",
+        "T1078"
+      ],
+      "confidence_rationale": "Authentication failure and logon records directly observed in system/security logs.",
+      "recommended_next_step": "Verify source IP legitimacy, rotate affected credentials, and audit post-login commands."
+    },
+    {
+      "finding_id": "FND-000005",
+      "title": "Privileged Execution / Escalation Telemetry Observed",
+      "classification": "Privilege Escalation",
+      "severity": "MEDIUM",
+      "status": "Observed",
+      "description": "Recorded 1 privilege elevation event(s) (sudo / special privileges).",
+      "supporting_evidence_ids": [
+        "EV-000003"
+      ],
+      "supporting_event_ids": [
+        "EVT-000006"
+      ],
+      "contradicting_or_limiting_evidence": null,
+      "ml_assessment": null,
+      "mitre_attack": [
+        "T1548.003"
+      ],
+      "confidence_rationale": "Elevation events recorded in authentication/security telemetry.",
+      "recommended_next_step": "Confirm whether privileged commands were authorized by change management."
+    },
+    {
+      "finding_id": "FND-000006",
+      "title": "Persistence Mechanism Creation or Modification",
+      "classification": "Persistence",
+      "severity": "HIGH",
+      "status": "Observed",
+      "description": "Detected 3 persistence-related artifact/event(s): [CRON] (root) CMD (/tmp/.cache/payload.elf); EventID=4698 (scheduled_task_created); [launchd] LaunchAgent com.example.helper loaded",
+      "supporting_evidence_ids": [
+        "EV-000003",
+        "EV-000005",
+        "EV-000006"
+      ],
+      "supporting_event_ids": [
+        "EVT-000007",
+        "EVT-000014",
+        "EVT-000012"
+      ],
+      "contradicting_or_limiting_evidence": null,
+      "ml_assessment": null,
+      "mitre_attack": [
+        "T1053.005",
+        "T1543.003",
+        "T1543.001"
+      ],
+      "confidence_rationale": "Persistence configuration or creation event directly present in logs/plists.",
+      "recommended_next_step": "Audit target binary/script referenced by the scheduled task, service, or LaunchAgent."
+    },
+    {
+      "finding_id": "FND-000007",
+      "title": "Suspicious External Network Activity / High-Entropy DNS",
+      "classification": "Command & Control / Potential Exfiltration",
+      "severity": "HIGH",
+      "status": "Suspected",
+      "description": "Flagged 1 network indicator(s): xj9k2m8q4z7p1w5v3n6b.example.net (High-entropy DNS label (4.3219 >= 3.8), possible DGA or DNS tunneling)",
+      "supporting_evidence_ids": [
+        "EV-000007"
+      ],
+      "supporting_event_ids": [
+        "EVT-000016"
+      ],
+      "contradicting_or_limiting_evidence": "Outbound transfer volume or high-entropy DNS alone does not confirm data exfiltration without packet payload inspection or file-access correlation.",
+      "ml_assessment": null,
+      "mitre_attack": [
+        "T1071.001",
+        "T1071.004",
+        "T1041"
+      ],
+      "confidence_rationale": "Network connection/DNS records observed, but payload contents were not captured; classified as Suspected per TRACE uncertainty policy.",
+      "recommended_next_step": "Check firewall/proxy logs, sinkhole suspicious external IPs, and inspect process socket descriptors."
+    }
+  ],
+  "timeline": [
+    {
+      "event_id": "EVT-000008",
+      "timestamp_original": "1765168375000000",
+      "timestamp_utc": "2025-12-08T04:32:55Z",
+      "timestamp_precision": "millisecond",
+      "source_platform": "linux",
+      "source_type": "process",
+      "event_type": "process_start",
+      "host_id": "prod-web-01",
+      "user": "www-data",
+      "process": {
+        "pid": 1600,
+        "parent_pid": 1,
+        "name": "nginx",
+        "image_path": "/usr/sbin/nginx",
+        "command_line": null,
+        "entropy": null,
+        "signed": null
+      },
+      "network": null,
+      "file": null,
+      "severity": "info",
+      "summary": "[nginx] nginx worker started",
+      "raw_evidence_ref": "evidence://EV-000004",
+      "parser": {
+        "name": "linux_journal_parser",
+        "version": "2.0.0"
+      },
+      "metadata": {}
+    },
+    {
+      "event_id": "EVT-000009",
+      "timestamp_original": "1765168378000000",
+      "timestamp_utc": "2025-12-08T04:32:58Z",
+      "timestamp_precision": "millisecond",
+      "source_platform": "linux",
+      "source_type": "crash",
+      "event_type": "process_crash",
+      "host_id": "prod-web-01",
+      "user": "www-data",
+      "process": {
+        "pid": 1600,
+        "parent_pid": 1,
+        "name": "nginx",
+        "image_path": "/usr/sbin/nginx",
+        "command_line": null,
+        "entropy": null,
+        "signed": null
+      },
+      "network": null,
+      "file": null,
+      "severity": "high",
+      "summary": "[nginx] nginx segfault at 00007f9a ip 000055a1 sp 00007ffd error 4 (core dumped)",
+      "raw_evidence_ref": "evidence://EV-000004",
+      "parser": {
+        "name": "linux_journal_parser",
+        "version": "2.0.0"
+      },
+      "metadata": {}
+    },
+    {
+      "event_id": "EVT-000010",
+      "timestamp_original": "1765168381000000",
+      "timestamp_utc": "2025-12-08T04:33:01Z",
+      "timestamp_precision": "millisecond",
+      "source_platform": "linux",
+      "source_type": "process",
+      "event_type": "process_start",
+      "host_id": "prod-web-01",
+      "user": "www-data",
+      "process": {
+        "pid": 4120,
+        "parent_pid": 1600,
+        "name": "sh",
+        "image_path": "/tmp/.cache/payload.elf",
+        "command_line": "/tmp/.cache/payload.elf --beacon",
+        "entropy": null,
+        "signed": null
+      },
+      "network": null,
+      "file": null,
+      "severity": "info",
+      "summary": "[sh] spawned child shell /tmp/.cache/payload.elf",
+      "raw_evidence_ref": "evidence://EV-000004",
+      "parser": {
+        "name": "linux_journal_parser",
+        "version": "2.0.0"
+      },
+      "metadata": {}
+    },
+    {
+      "event_id": "EVT-000002",
+      "timestamp_original": "Dec  8 04:30:01",
+      "timestamp_utc": "2026-12-08T04:30:01Z",
+      "timestamp_precision": "second",
+      "source_platform": "linux",
+      "source_type": "auth",
+      "event_type": "auth_failure",
+      "host_id": "prod-web-01",
+      "user": "admin",
+      "process": {
+        "pid": 2100,
+        "parent_pid": null,
+        "name": "sshd",
+        "image_path": null,
+        "command_line": null,
+        "entropy": null,
+        "signed": null
+      },
+      "network": {
+        "local_ip": null,
+        "local_port": null,
+        "remote_ip": "203.0.113.55",
+        "remote_port": null,
+        "protocol": null,
+        "domain": null,
+        "bytes_out": null,
+        "bytes_in": null
+      },
+      "file": null,
+      "severity": "medium",
+      "summary": "[sshd] Failed password for invalid user admin from 203.0.113.55 port 51200 ssh2",
+      "raw_evidence_ref": "evidence://EV-000003",
+      "parser": {
+        "name": "linux_syslog_parser",
+        "version": "2.0.0"
+      },
+      "metadata": {}
+    },
+    {
+      "event_id": "EVT-000003",
+      "timestamp_original": "Dec  8 04:30:04",
+      "timestamp_utc": "2026-12-08T04:30:04Z",
+      "timestamp_precision": "second",
+      "source_platform": "linux",
+      "source_type": "auth",
+      "event_type": "auth_failure",
+      "host_id": "prod-web-01",
+      "user": "admin",
+      "process": {
+        "pid": 2100,
+        "parent_pid": null,
+        "name": "sshd",
+        "image_path": null,
+        "command_line": null,
+        "entropy": null,
+        "signed": null
+      },
+      "network": {
+        "local_ip": null,
+        "local_port": null,
+        "remote_ip": "203.0.113.55",
+        "remote_port": null,
+        "protocol": null,
+        "domain": null,
+        "bytes_out": null,
+        "bytes_in": null
+      },
+      "file": null,
+      "severity": "medium",
+      "summary": "[sshd] Failed password for invalid user admin from 203.0.113.55 port 51201 ssh2",
+      "raw_evidence_ref": "evidence://EV-000003",
+      "parser": {
+        "name": "linux_syslog_parser",
+        "version": "2.0.0"
+      },
+      "metadata": {}
+    },
+    {
+      "event_id": "EVT-000004",
+      "timestamp_original": "Dec  8 04:30:07",
+      "timestamp_utc": "2026-12-08T04:30:07Z",
+      "timestamp_precision": "second",
+      "source_platform": "linux",
+      "source_type": "auth",
+      "event_type": "auth_failure",
+      "host_id": "prod-web-01",
+      "user": "deploy",
+      "process": {
+        "pid": 2100,
+        "parent_pid": null,
+        "name": "sshd",
+        "image_path": null,
+        "command_line": null,
+        "entropy": null,
+        "signed": null
+      },
+      "network": {
+        "local_ip": null,
+        "local_port": null,
+        "remote_ip": "203.0.113.55",
+        "remote_port": null,
+        "protocol": null,
+        "domain": null,
+        "bytes_out": null,
+        "bytes_in": null
+      },
+      "file": null,
+      "severity": "medium",
+      "summary": "[sshd] Failed password for deploy from 203.0.113.55 port 51202 ssh2",
+      "raw_evidence_ref": "evidence://EV-000003",
+      "parser": {
+        "name": "linux_syslog_parser",
+        "version": "2.0.0"
+      },
+      "metadata": {}
+    },
+    {
+      "event_id": "EVT-000005",
+      "timestamp_original": "Dec  8 04:30:12",
+      "timestamp_utc": "2026-12-08T04:30:12Z",
+      "timestamp_precision": "second",
+      "source_platform": "linux",
+      "source_type": "auth",
+      "event_type": "auth_success",
+      "host_id": "prod-web-01",
+      "user": "deploy",
+      "process": {
+        "pid": 2105,
+        "parent_pid": null,
+        "name": "sshd",
+        "image_path": null,
+        "command_line": null,
+        "entropy": null,
+        "signed": null
+      },
+      "network": {
+        "local_ip": null,
+        "local_port": null,
+        "remote_ip": "203.0.113.55",
+        "remote_port": null,
+        "protocol": null,
+        "domain": null,
+        "bytes_out": null,
+        "bytes_in": null
+      },
+      "file": null,
+      "severity": "info",
+      "summary": "[sshd] Accepted password for deploy from 203.0.113.55 port 51210 ssh2",
+      "raw_evidence_ref": "evidence://EV-000003",
+      "parser": {
+        "name": "linux_syslog_parser",
+        "version": "2.0.0"
+      },
+      "metadata": {}
+    },
+    {
+      "event_id": "EVT-000006",
+      "timestamp_original": "Dec  8 04:31:00",
+      "timestamp_utc": "2026-12-08T04:31:00Z",
+      "timestamp_precision": "second",
+      "source_platform": "linux",
+      "source_type": "auth",
+      "event_type": "privilege_escalation",
+      "host_id": "prod-web-01",
+      "user": "deploy",
+      "process": {
+        "pid": 2150,
+        "parent_pid": null,
+        "name": "sudo",
+        "image_path": null,
+        "command_line": null,
+        "entropy": null,
+        "signed": null
+      },
+      "network": null,
+      "file": null,
+      "severity": "medium",
+      "summary": "[sudo] deploy : TTY=pts/0 ; PWD=/home/deploy ; USER=root ; COMMAND=/usr/bin/crontab -e",
+      "raw_evidence_ref": "evidence://EV-000003",
+      "parser": {
+        "name": "linux_syslog_parser",
+        "version": "2.0.0"
+      },
+      "metadata": {}
+    },
+    {
+      "event_id": "EVT-000007",
+      "timestamp_original": "Dec  8 04:31:15",
+      "timestamp_utc": "2026-12-08T04:31:15Z",
+      "timestamp_precision": "second",
+      "source_platform": "linux",
+      "source_type": "persistence",
+      "event_type": "persistence_event",
+      "host_id": "prod-web-01",
+      "user": null,
+      "process": {
+        "pid": 2160,
+        "parent_pid": null,
+        "name": "CRON",
+        "image_path": null,
+        "command_line": null,
+        "entropy": null,
+        "signed": null
+      },
+      "network": null,
+      "file": null,
+      "severity": "medium",
+      "summary": "[CRON] (root) CMD (/tmp/.cache/payload.elf)",
+      "raw_evidence_ref": "evidence://EV-000003",
+      "parser": {
+        "name": "linux_syslog_parser",
+        "version": "2.0.0"
+      },
+      "metadata": {}
+    },
+    {
+      "event_id": "EVT-000015",
+      "timestamp_original": "2026-12-08T04:33:05Z",
+      "timestamp_utc": "2026-12-08T04:33:05Z",
+      "timestamp_precision": "second",
+      "source_platform": "linux",
+      "source_type": "network",
+      "event_type": "network_connect",
+      "host_id": "prod-web-01",
+      "user": null,
+      "process": {
+        "pid": 4120,
+        "parent_pid": null,
+        "name": "payload.elf",
+        "image_path": null,
+        "command_line": null,
+        "entropy": null,
+        "signed": null
+      },
+      "network": {
+        "local_ip": null,
+        "local_port": null,
+        "remote_ip": "198.51.100.42",
+        "remote_port": 4444,
+        "protocol": "tcp",
+        "domain": null,
+        "bytes_out": 8450000,
+        "bytes_in": null
+      },
+      "file": null,
+      "severity": "medium",
+      "summary": "[network_connect] payload.elf -> 198.51.100.42:4444 (8450000 bytes out)",
+      "raw_evidence_ref": "evidence://EV-000007",
+      "parser": {
+        "name": "network_log_parser",
+        "version": "2.0.0"
+      },
+      "metadata": {}
+    },
+    {
+      "event_id": "EVT-000016",
+      "timestamp_original": "2026-12-08T04:33:08Z",
+      "timestamp_utc": "2026-12-08T04:33:08Z",
+      "timestamp_precision": "second",
+      "source_platform": "linux",
+      "source_type": "network",
+      "event_type": "dns_query",
+      "host_id": "prod-web-01",
+      "user": null,
+      "process": {
+        "pid": 4120,
+        "parent_pid": null,
+        "name": "payload.elf",
+        "image_path": null,
+        "command_line": null,
+        "entropy": null,
+        "signed": null
+      },
+      "network": {
+        "local_ip": null,
+        "local_port": null,
+        "remote_ip": null,
+        "remote_port": null,
+        "protocol": null,
+        "domain": "xj9k2m8q4z7p1w5v3n6b.example.net",
+        "bytes_out": null,
+        "bytes_in": null
+      },
+      "file": null,
+      "severity": "info",
+      "summary": "[dns_query] payload.elf -> xj9k2m8q4z7p1w5v3n6b.example.net",
+      "raw_evidence_ref": "evidence://EV-000007",
+      "parser": {
+        "name": "network_log_parser",
+        "version": "2.0.0"
+      },
+      "metadata": {}
+    },
+    {
+      "event_id": "EVT-000013",
+      "timestamp_original": "2026-12-08T04:33:10Z",
+      "timestamp_utc": "2026-12-08T04:33:10Z",
+      "timestamp_precision": "second",
+      "source_platform": "windows",
+      "source_type": "process",
+      "event_type": "process_start",
+      "host_id": "WIN-APP-02",
+      "user": "svc_web",
+      "process": {
+        "pid": 4256,
+        "parent_pid": 1600,
+        "name": "C:\\Users\\svc_web\\AppData\\Local\\Temp\\updater.exe",
+        "image_path": "C:\\Users\\svc_web\\AppData\\Local\\Temp\\updater.exe",
+        "command_line": "updater.exe -enc SQBFAFgA",
+        "entropy": null,
+        "signed": null
+      },
+      "network": null,
+      "file": null,
+      "severity": "info",
+      "summary": "EventID=4688 (process_start) proc=C:\\Users\\svc_web\\AppData\\Local\\Temp\\updater.exe cmd=updater.exe -enc SQBFAFgA",
+      "raw_evidence_ref": "evidence://EV-000006",
+      "parser": {
+        "name": "windows_evtx_parser",
+        "version": "2.0.0"
+      },
+      "metadata": {
+        "event_id_num": 4688
+      }
+    },
+    {
+      "event_id": "EVT-000014",
+      "timestamp_original": "2026-12-08T04:33:45Z",
+      "timestamp_utc": "2026-12-08T04:33:45Z",
+      "timestamp_precision": "second",
+      "source_platform": "windows",
+      "source_type": "persistence",
+      "event_type": "scheduled_task_created",
+      "host_id": "WIN-APP-02",
+      "user": "svc_web",
+      "process": null,
+      "network": null,
+      "file": null,
+      "severity": "high",
+      "summary": "EventID=4698 (scheduled_task_created)",
+      "raw_evidence_ref": "evidence://EV-000006",
+      "parser": {
+        "name": "windows_evtx_parser",
+        "version": "2.0.0"
+      },
+      "metadata": {
+        "event_id_num": 4698,
+        "TaskName": "\\Microsoft\\Windows\\UpdateCheckTask"
+      }
+    },
+    {
+      "event_id": "EVT-000011",
+      "timestamp_original": "2026-12-08T04:34:00Z",
+      "timestamp_utc": "2026-12-08T04:34:00Z",
+      "timestamp_precision": "second",
+      "source_platform": "macos",
+      "source_type": "auth",
+      "event_type": "auth_failure",
+      "host_id": "mac-dev-03",
+      "user": null,
+      "process": {
+        "pid": 880,
+        "parent_pid": 1,
+        "name": "sshd",
+        "image_path": "/usr/sbin/sshd",
+        "command_line": null,
+        "entropy": null,
+        "signed": null
+      },
+      "network": null,
+      "file": null,
+      "severity": "medium",
+      "summary": "[sshd] auth failed for user analyst",
+      "raw_evidence_ref": "evidence://EV-000005",
+      "parser": {
+        "name": "macos_unified_log_parser",
+        "version": "2.0.0"
+      },
+      "metadata": {}
+    },
+    {
+      "event_id": "EVT-000012",
+      "timestamp_original": "2026-12-08T04:34:10Z",
+      "timestamp_utc": "2026-12-08T04:34:10Z",
+      "timestamp_precision": "second",
+      "source_platform": "macos",
+      "source_type": "persistence",
+      "event_type": "launchd_event",
+      "host_id": "mac-dev-03",
+      "user": null,
+      "process": {
+        "pid": 1,
+        "parent_pid": 0,
+        "name": "launchd",
+        "image_path": "/sbin/launchd",
+        "command_line": null,
+        "entropy": null,
+        "signed": null
+      },
+      "network": null,
+      "file": null,
+      "severity": "medium",
+      "summary": "[launchd] LaunchAgent com.example.helper loaded",
+      "raw_evidence_ref": "evidence://EV-000005",
+      "parser": {
+        "name": "macos_unified_log_parser",
+        "version": "2.0.0"
+      },
+      "metadata": {}
+    },
+    {
+      "event_id": "EVT-000001",
+      "timestamp_original": "2026-12-08T04:34:20Z",
+      "timestamp_utc": "2026-12-08T04:34:20Z",
+      "timestamp_precision": "second",
+      "source_platform": "macos",
+      "source_type": "crash",
+      "event_type": "process_crash",
+      "host_id": "prod-web-01",
+      "user": null,
+      "process": {
+        "pid": 912,
+        "parent_pid": 1,
+        "name": "WorkerDaemon",
+        "image_path": null,
+        "command_line": null,
+        "entropy": null,
+        "signed": null
+      },
+      "network": null,
+      "file": null,
+      "severity": "high",
+      "summary": "macOS crash: WorkerDaemon (PID 912) signal/exception=EXC_BAD_ACCESS",
+      "raw_evidence_ref": "evidence://EV-000001",
+      "parser": {
+        "name": "macos_diagnostic_parser",
+        "version": "2.0.0"
+      },
+      "metadata": {
+        "FaultingModuleName": "libcrypto_custom.dylib",
+        "ExceptionCode": "EXC_BAD_ACCESS"
+      }
+    }
+  ],
+  "attack_chain": [
+    {
+      "tactic_id": "TA0001",
+      "tactic_name": "Initial Access",
+      "status": "Strongly supported",
+      "techniques": [
+        "T1078",
+        "T1190"
+      ],
+      "supporting_finding_ids": [
+        "FND-000001",
+        "FND-000004"
+      ],
+      "supporting_evidence_ids": [
+        "EV-000003",
+        "EV-000004",
+        "EV-000005"
+      ],
+      "summary": "Process Execution Immediately Following nginx Crash; Repeated Authentication Failures Followed by Successful Logon"
+    },
+    {
+      "tactic_id": "TA0002",
+      "tactic_name": "Execution",
+      "status": "Strongly supported",
+      "techniques": [
+        "T1059",
+        "T1059.001",
+        "T1059.004"
+      ],
+      "supporting_finding_ids": [
+        "FND-000001",
+        "FND-000002",
+        "FND-000003",
+        "FND-000003"
+      ],
+      "supporting_evidence_ids": [
+        "EV-000002",
+        "EV-000004",
+        "EV-000006"
+      ],
+      "summary": "Process Execution Immediately Following nginx Crash; Execution or Staging of Binary in Temporary Directory with High Entropy; Server or Application Spawning Command Shell / Script Interpreter"
+    },
+    {
+      "tactic_id": "TA0003",
+      "tactic_name": "Persistence",
+      "status": "Observed",
+      "techniques": [
+        "T1053.005",
+        "T1543.001",
+        "T1543.003"
+      ],
+      "supporting_finding_ids": [
+        "FND-000006",
+        "FND-000006",
+        "FND-000006"
+      ],
+      "supporting_evidence_ids": [
+        "EV-000003",
+        "EV-000005",
+        "EV-000006"
+      ],
+      "summary": "Persistence Mechanism Creation or Modification; Persistence Mechanism Creation or Modification; Persistence Mechanism Creation or Modification"
+    },
+    {
+      "tactic_id": "TA0004",
+      "tactic_name": "Privilege Escalation",
+      "status": "Observed",
+      "techniques": [
+        "T1548.003"
+      ],
+      "supporting_finding_ids": [
+        "FND-000005"
+      ],
+      "supporting_evidence_ids": [
+        "EV-000003"
+      ],
+      "summary": "Privileged Execution / Escalation Telemetry Observed"
+    },
+    {
+      "tactic_id": "TA0005",
+      "tactic_name": "Defense Evasion",
+      "status": "Strongly supported",
+      "techniques": [
+        "T1027"
+      ],
+      "supporting_finding_ids": [
+        "FND-000002"
+      ],
+      "supporting_evidence_ids": [
+        "EV-000002",
+        "EV-000004",
+        "EV-000006"
+      ],
+      "summary": "Execution or Staging of Binary in Temporary Directory with High Entropy"
+    },
+    {
+      "tactic_id": "TA0006",
+      "tactic_name": "Credential Access",
+      "status": "Strongly supported",
+      "techniques": [
+        "T1110"
+      ],
+      "supporting_finding_ids": [
+        "FND-000004"
+      ],
+      "supporting_evidence_ids": [
+        "EV-000003",
+        "EV-000005"
+      ],
+      "summary": "Repeated Authentication Failures Followed by Successful Logon"
+    },
+    {
+      "tactic_id": "TA0007",
+      "tactic_name": "Discovery",
+      "status": "Not observed",
+      "techniques": [],
+      "supporting_finding_ids": [],
+      "supporting_evidence_ids": [],
+      "summary": "No telemetry in the analyzed bundle supported Discovery."
+    },
+    {
+      "tactic_id": "TA0008",
+      "tactic_name": "Lateral Movement",
+      "status": "Not observed",
+      "techniques": [],
+      "supporting_finding_ids": [],
+      "supporting_evidence_ids": [],
+      "summary": "No telemetry in the analyzed bundle supported Lateral Movement."
+    },
+    {
+      "tactic_id": "TA0011",
+      "tactic_name": "Command and Control",
+      "status": "Suspected",
+      "techniques": [
+        "T1071.001",
+        "T1071.004"
+      ],
+      "supporting_finding_ids": [
+        "FND-000007",
+        "FND-000007"
+      ],
+      "supporting_evidence_ids": [
+        "EV-000007"
+      ],
+      "summary": "Suspicious External Network Activity / High-Entropy DNS; Suspicious External Network Activity / High-Entropy DNS"
+    },
+    {
+      "tactic_id": "TA0009",
+      "tactic_name": "Collection",
+      "status": "Not observed",
+      "techniques": [],
+      "supporting_finding_ids": [],
+      "supporting_evidence_ids": [],
+      "summary": "No telemetry in the analyzed bundle supported Collection."
+    },
+    {
+      "tactic_id": "TA0010",
+      "tactic_name": "Exfiltration",
+      "status": "Suspected",
+      "techniques": [
+        "T1041"
+      ],
+      "supporting_finding_ids": [
+        "FND-000007"
+      ],
+      "supporting_evidence_ids": [
+        "EV-000007"
+      ],
+      "summary": "Suspicious External Network Activity / High-Entropy DNS"
+    },
+    {
+      "tactic_id": "TA0040",
+      "tactic_name": "Impact",
+      "status": "Strongly supported",
+      "techniques": [
+        "T1499"
+      ],
+      "supporting_finding_ids": [
+        "FND-000001"
+      ],
+      "supporting_evidence_ids": [
+        "EV-000004"
+      ],
+      "summary": "Process Execution Immediately Following nginx Crash"
+    }
+  ],
+  "crash_analyses": [
+    {
+      "event_id": "EVT-000009",
+      "timestamp_utc": "2025-12-08T04:32:58Z",
+      "platform": "linux",
+      "process_name": "nginx",
+      "pid": 1600,
+      "faulting_module": null,
+      "signal_or_exception": null,
+      "raw_evidence_ref": "evidence://EV-000004",
+      "correlated_post_crash_events": [
+        "EVT-000010"
+      ],
+      "notes": "1 process launch(es) observed within 15s post-crash"
+    },
+    {
+      "event_id": "EVT-000001",
+      "timestamp_utc": "2026-12-08T04:34:20Z",
+      "platform": "macos",
+      "process_name": "WorkerDaemon",
+      "pid": 912,
+      "faulting_module": "libcrypto_custom.dylib",
+      "signal_or_exception": "EXC_BAD_ACCESS",
+      "raw_evidence_ref": "evidence://EV-000001",
+      "correlated_post_crash_events": [],
+      "notes": "No immediate post-crash process launch observed within 15s"
+    }
+  ],
+  "executable_analyses": [
+    {
+      "evidence_id": "EV-000002",
+      "file_path": "/working_dir/c_48710b2ab5b04321/artifacts/file_generation/ttl=63d/intermediate/trace-dfir/examples/sample_incident/files/payload.elf",
+      "file_name": "payload.elf",
+      "file_size": 4120,
+      "sha256": "2acd98bbb725335028da085e469806375a3b3ef3a44de0a2bd524126d7784b1c",
+      "sha1": "3e1ffe031647f5aca45b8988dcd32affcd89b01d",
+      "md5": "d1bb6423ff15f31c055ff13dd1319447",
+      "binary_format": "ELF (Linux/UNIX Executable)",
+      "architecture": "x86_64 (64-bit)",
+      "shannon_entropy": 7.9526,
+      "high_entropy_flag": true,
+      "signed": null,
+      "signature_detail": "ELF binaries do not embed Authenticode; check package/IMA signatures",
+      "sections": [],
+      "suspicious_indicators": [
+        "High Shannon entropy (7.9526 >= 7.2) suggesting packing, encryption, or obfuscation"
+      ]
+    }
+  ],
+  "network_indicators": [
+    {
+      "indicator": "xj9k2m8q4z7p1w5v3n6b.example.net",
+      "indicator_type": "domain",
+      "connection_count": 1,
+      "bytes_out_total": 0,
+      "ports": [],
+      "associated_processes": [
+        "payload.elf"
+      ],
+      "entropy": 4.3219,
+      "flagged": true,
+      "flag_reason": "High-entropy DNS label (4.3219 >= 3.8), possible DGA or DNS tunneling",
+      "evidence_ids": [
+        "EV-000007"
+      ]
+    },
+    {
+      "indicator": "203.0.113.55",
+      "indicator_type": "ip",
+      "connection_count": 4,
+      "bytes_out_total": 0,
+      "ports": [],
+      "associated_processes": [
+        "sshd"
+      ],
+      "entropy": null,
+      "flagged": false,
+      "flag_reason": null,
+      "evidence_ids": [
+        "EV-000003"
+      ]
+    },
+    {
+      "indicator": "198.51.100.42",
+      "indicator_type": "ip",
+      "connection_count": 1,
+      "bytes_out_total": 8450000,
+      "ports": [
+        4444
+      ],
+      "associated_processes": [
+        "payload.elf"
+      ],
+      "entropy": null,
+      "flagged": false,
+      "flag_reason": null,
+      "evidence_ids": [
+        "EV-000007"
+      ]
+    }
+  ],
+  "behavioral_features": {
+    "exec_from_temp_dir": 1.0,
+    "crash_to_spawn_delta_sec": 3.0,
+    "max_binary_entropy": 7.9526,
+    "suspicious_parent_child_count": 1.0,
+    "auth_failure_count": 4.0,
+    "persistence_event_count": 3.0,
+    "unique_external_ips": 0.0,
+    "max_dns_entropy": 4.3219,
+    "total_bytes_out_mb": 8.059
+  },
+  "ml_model_info": null,
+  "llm_narrative": null,
+  "evidence_gaps": [
+    "Unavailable source [linux] /var/log/audit/audit.log: auditd service not enabled on evident host"
+  ],
+  "recommended_next_steps": [
+    "Inspect crash dump/faulting module and verify whether post-crash child process matches expected service recovery behavior.",
+    "Preserve binary in quarantine vault and perform isolated reverse engineering or hash lookup.",
+    "Review full command-line arguments and inspect parent service for RCE or web-shell indicators.",
+    "Verify source IP legitimacy, rotate affected credentials, and audit post-login commands.",
+    "Confirm whether privileged commands were authorized by change management.",
+    "Audit target binary/script referenced by the scheduled task, service, or LaunchAgent.",
+    "Check firewall/proxy logs, sinkhole suspicious external IPs, and inspect process socket descriptors."
+  ],
+  "parser_diagnostics": []
+}

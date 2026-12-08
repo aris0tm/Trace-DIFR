@@ -1,0 +1,26 @@
+{
+  "trace_version": "2.0.0",
+  "bundle_version": "2.0",
+  "mode": "Stage 1 Live + Containment",
+  "collected_at_utc": "2026-12-08T04:40:00Z",
+  "system": {
+    "hostname": "prod-web-01",
+    "platform": "linux",
+    "operator": "ir-analyst"
+  },
+  "containment_actions": [
+    {
+      "action_id": "ACT-000001",
+      "timestamp_utc": "2026-12-08T04:35:12Z",
+      "operator": "ir-analyst",
+      "action_type": "process_freeze_and_vault",
+      "target_pid": 4120,
+      "original_path": "/tmp/.cache/payload.elf",
+      "vault_path": "/var/lib/trace/vault/2acd98bbb725335028da085e469806375a3b3ef3a44de0a2bd524126d7784b1c.quar",
+      "sha256_before_vault": "2acd98bbb725335028da085e469806375a3b3ef3a44de0a2bd524126d7784b1c",
+      "firewall_rule_added": "iptables -I OUTPUT -d 198.51.100.42 -j DROP",
+      "status": "completed",
+      "notes": "Frozen PID 4120, blocked 198.51.100.42, and vaulted payload"
+    }
+  ]
+}
