@@ -1,0 +1,54 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "trace-dfir"
+version = "2.0.0"
+description = "TRACE: Threat Reconstruction and Analysis of Compromised Environments (Lightweight Cross-Platform DFIR CLI)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "Apache-2.0"}
+authors = [
+    {name = "TRACE Maintainers", email = "trace-dev@example.org"}
+]
+keywords = ["dfir", "incident-response", "forensics", "triage", "cli", "security"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Information Technology",
+    "Intended Audience :: System Administrators",
+    "License :: OSI Approved :: Apache Software License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Security",
+]
+dependencies = [
+    "pydantic>=1.10,<3.0",
+    "jinja2>=3.1",
+    "cryptography>=41.0",
+]
+
+[project.optional-dependencies]
+fast = ["orjson>=3.9"]
+ps = ["psutil>=5.9"]
+evtx = ["python-evtx>=0.7"]
+ai = ["onnxruntime>=1.16", "numpy>=1.24"]
+pdf = ["reportlab>=4.0"]
+dev = ["pytest>=7.4"]
+
+[project.scripts]
+trace = "trace.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+trace = ["templates/*.html"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
