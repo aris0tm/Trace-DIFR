@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TRACE IR Report — {{ report.case_id }} ({{ report.report_id }})</title>
+<style>
+  :root {
+    --bg: #0b0f17;
+    --surface: #121826;
+    --surface-2: #192235;
+    --border: #26324a;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --crit: #ef4444;
+    --high: #f97316;
+    --med: #eab308;
+    --low: #22c55e;
+    --info: #64748b;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    display: flex;
+    min-height: 100vh;
+  }
+  nav.sidebar {
+    width: 260px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 20px 14px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    flex-shrink: 0;
+  }
+  .brand {
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+  .brand-sub {
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-bottom: 18px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 12px;
+  }
+  nav.sidebar a {
+    display: block;
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.82rem;
+    padding: 6px 10px;
+    border-radius: 6px;
+    margin-bottom: 2px;
+  }
+  nav.sidebar a:hover { background: var(--surface-2); color: var(--text); }
+  main {
+    flex: 1;
+    padding: 28px 36px;
+    max-width: 1280px;
+    overflow-x: hidden;
+  }
+  header.cover {
+    background: linear-gradient(135deg, #131c2e 0%, #0f172a 100%);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px 28px;
+    margin-bottom: 24px;
+  }
+  .cover-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+  h1 { font-size: 1.55rem; font-weight: 700; color: #f8fafc; }
+  .meta-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+  }
+  .meta-item span { display: block; font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .meta-item strong { font-size: 0.9rem; font-family: var(--mono); color: var(--text); }
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+  .kpi {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .kpi .label { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; }
+  .kpi .val { font-size: 1.55rem; font-weight: 700; margin-top: 4px; font-family: var(--mono); }
+  section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin-bottom: 20px;
+  }
+  section h2 {
+    font-size: 1.08rem;
+    font-weight: 600;
+    color: var(--accent);
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    font-family: var(--mono);
+    text-transform: uppercase;
+  }
+  .sev-CRITICAL { background: rgba(239,68,68,.18); color: #fca5a5; border: 1px solid rgba(239,68,68,.4); }
+  .sev-HIGH { background: rgba(249,115,22,.18); color: #fdba74; border: 1px solid rgba(249,115,22,.4); }
+  .sev-MEDIUM { background: rgba(234,179,8,.18); color: #fde047; border: 1px solid rgba(234,179,8,.4); }
+  .sev-LOW, .sev-INFO, .sev-UNKNOWN { background: rgba(100,116,139,.2); color: #cbd5e1; border: 1px solid rgba(100,116,139,.4); }
+  .conf-badge { background: rgba(56,189,248,.14); color: #7dd3fc; border: 1px solid rgba(56,189,248,.35); }
+  .conf-not { background: rgba(100,116,139,.15); color: #94a3b8; border: 1px solid var(--border); }
+  .card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+  }
+  .card-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+  .card-title { font-weight: 600; font-size: 0.96rem; color: #f8fafc; }
+  .mono { font-family: var(--mono); font-size: 0.8rem; }
+  .muted { color: var(--muted); font-size: 0.85rem; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.82rem; margin-top: 8px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 0.74rem; text-transform: uppercase; background: rgba(25,34,53,.6); }
+  tr:hover td { background: rgba(56,189,248,.04); }
+  .controls { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  input[type="text"], select {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 7px 10px;
+    border-radius: 6px;
+    font-size: 0.83rem;
+  }
+  button.btn {
+    background: var(--accent);
+    color: #082f49;
+    border: none;
+    padding: 7px 14px;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 0.82rem;
+    cursor: pointer;
+  }
+  .attack-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 10px;
+  }
+  .tactic-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+  }
+  .tactic-active { border-color: rgba(249,115,22,.55); }
+  ul.clean { padding-left: 18px; }
+  ul.clean li { margin-bottom: 6px; font-size: 0.88rem; }
+  @media print {
+    nav.sidebar, .controls, button.btn { display: none !important; }
+    body { background: #fff; color: #111; }
+    section, header.cover, .card, .kpi { border-color: #ccc; background: #fff; color: #111; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="sidebar">
+  <div class="brand">TRACE v{{ report.tool_version }}</div>
+  <div class="brand-sub">Threat Reconstruction &amp; Analysis<br>Offline IR Dashboard</div>
+  <a href="#sec-cover">1. Cover &amp; Provenance</a>
+  <a href="#sec-exec">2. Executive Summary</a>
+  <a href="#sec-scope">3. Scope &amp; Telemetry</a>
+  <a href="#sec-evidence">4. Evidence Inventory</a>
+  <a href="#sec-containment">5. Containment Audit Log</a>
+  <a href="#sec-findings">6. Key Findings ({{ report.findings | length }})</a>
+  <a href="#sec-timeline">7. Incident Timeline ({{ report.timeline | length }})</a>
+  <a href="#sec-attack">8. Attack-Chain Reconstruction</a>
+  <a href="#sec-crashes">9. Crash &amp; Module Analysis</a>
+  <a href="#sec-executables">10. Static Executable Analysis</a>
+  <a href="#sec-network">11. Network &amp; DNS Indicators</a>
+  <a href="#sec-mitre">12. MITRE ATT&amp;CK Matrix</a>
+  <a href="#sec-ml">13. Behavioral ML Features</a>
+  <a href="#sec-gaps">14. Gaps &amp; Next Steps</a>
+  <a href="#sec-appendix">15. Appendix &amp; Diagnostics</a>
+</nav>
+
+<main>
+  <header class="cover" id="sec-cover">
+    <div class="cover-top">
+      <div>
+        <div class="muted mono">INCIDENT RESPONSE REPORT // {{ report.report_id }}</div>
+        <h1>Case {{ report.case_id }} — {{ report.host_metadata.hostname or "Target Environment" }}</h1>
+      </div>
+      <button class="btn" onclick="downloadJson()">Export JSON ({{ json_backend }})</button>
+    </div>
+    <div class="meta-grid">
+      <div class="meta-item"><span>Generated (UTC)</span><strong>{{ report.generated_at_utc }}</strong></div>
+      <div class="meta-item"><span>Operator</span><strong>{{ report.operator }}</strong></div>
+      <div class="meta-item"><span>Investigation Mode</span><strong>{{ report.investigation_mode }}</strong></div>
+      <div class="meta-item"><span>Target Platforms</span><strong>{{ report.target_platforms | join(", ") }}</strong></div>
+      <div class="meta-item"><span>Tool Version</span><strong>TRACE v{{ report.tool_version }}</strong></div>
+      <div class="meta-item"><span>ML Model</span><strong>{{ report.ml_model_info.model_name if report.ml_model_info else "None (Deterministic Core)" }}</strong></div>
+    </div>
+  </header>
+
+  <div class="kpi-row">
+    <div class="kpi"><div class="label">Evidence Artifacts</div><div class="val">{{ report.evidence_inventory | length }}</div></div>
+    <div class="kpi"><div class="label">Normalized Events</div><div class="val">{{ report.timeline | length }}</div></div>
+    <div class="kpi"><div class="label">Security Findings</div><div class="val">{{ report.findings | length }}</div></div>
+    <div class="kpi"><div class="label">Executables Inspected</div><div class="val">{{ report.executable_analyses | length }}</div></div>
+    <div class="kpi"><div class="label">Containment Actions</div><div class="val">{{ report.containment_actions | length }}</div></div>
+  </div>
+
+  <section id="sec-exec">
+    <h2>2. Executive Summary</h2>
+    <p>{{ report.executive_summary }}</p>
+    {% if report.llm_narrative and report.llm_narrative.notes %}
+      <p class="muted" style="margin-top:8px;"><strong>AI Analyst Notes (Sandboxed):</strong> {{ report.llm_narrative.notes }}</p>
+    {% endif %}
+  </section>
+
+  <section id="sec-scope">
+    <h2>3. Scope, Investigation Mode &amp; Unavailable Telemetry</h2>
+    <p>{{ report.scope_statement }}</p>
+    {% if report.unavailable_sources %}
+    <table>
+      <thead><tr><th>Source</th><th>Platform</th><th>Limitation / Reason</th></tr></thead>
+      <tbody>
+        {% for u in report.unavailable_sources %}
+        <tr><td class="mono">{{ u.source_name }}</td><td>{{ u.platform }}</td><td>{{ u.reason }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="muted" style="margin-top:8px;">No unavailable telemetry sources reported by collectors.</p>
+    {% endif %}
+  </section>
+
+  <section id="sec-evidence">
+    <h2>4. Evidence Inventory &amp; Integrity Hashes</h2>
+    <table>
+      <thead><tr><th>Evidence ID</th><th>Relative Path</th><th>Platform</th><th>Parser</th><th>Events</th><th>Size (B)</th><th>SHA-256</th></tr></thead>
+      <tbody>
+        {% for ev in report.evidence_inventory %}
+        <tr>
+          <td class="mono">{{ ev.evidence_id }}</td>
+          <td class="mono">{{ ev.relative_path }}</td>
+          <td>{{ ev.source_platform }}</td>
+          <td class="mono">{{ ev.parser_name }}</td>
+          <td class="mono">{{ ev.events_extracted }}</td>
+          <td class="mono">{{ ev.file_size }}</td>
+          <td class="mono" style="word-break:break-all;">{{ ev.sha256 }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <section id="sec-containment">
+    <h2>5. Opt-In Containment Audit Log</h2>
+    {% if report.containment_actions %}
+    <table>
+      <thead><tr><th>Action ID</th><th>UTC Timestamp</th><th>Operator</th><th>Type</th><th>Target</th><th>SHA-256 / Rule</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for act in report.containment_actions %}
+        <tr>
+          <td class="mono">{{ act.action_id }}</td>
+          <td class="mono">{{ act.timestamp_utc }}</td>
+          <td>{{ act.operator }}</td>
+          <td class="mono">{{ act.action_type }}</td>
+          <td class="mono">{{ act.target_pid or act.target_ip or act.original_path }}</td>
+          <td class="mono" style="word-break:break-all;">{{ act.sha256_before_vault or act.firewall_rule_added or act.notes or "N/A" }}</td>
+          <td><span class="badge conf-badge">{{ act.status }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="muted">No containment actions executed (investigation ran in Read-Only / Export mode).</p>
+    {% endif %}
+  </section>
+
+  <section id="sec-findings">
+    <h2>6. Key Findings &amp; Calibrated Confidence</h2>
+    {% if report.findings %}
+      {% for f in report.findings %}
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title"><span class="mono">{{ f.finding_id }}</span> — {{ f.title }}</div>
+          <div>
+            <span class="badge sev-{{ f.severity }}">{{ f.severity }}</span>
+            <span class="badge conf-badge">{{ f.status }}</span>
+          </div>
+        </div>
+        <p>{{ f.description }}</p>
+        <p class="muted" style="margin-top:6px;">
+          <strong>Supporting Evidence:</strong> <span class="mono">{{ f.supporting_evidence_ids | join(", ") }}</span> |
+          <strong>MITRE ATT&amp;CK:</strong> <span class="mono">{{ f.mitre_attack | join(", ") if f.mitre_attack else "None" }}</span>
+        </p>
+        <p class="muted" style="margin-top:4px;"><strong>Confidence Rationale:</strong> {{ f.confidence_rationale }}</p>
+        {% if f.contradicting_or_limiting_evidence %}
+        <p class="muted" style="margin-top:4px;"><strong>Limitation:</strong> {{ f.contradicting_or_limiting_evidence }}</p>
+        {% endif %}
+        <p class="muted" style="margin-top:4px;"><strong>Next Step:</strong> {{ f.recommended_next_step }}</p>
+      </div>
+      {% endfor %}
+    {% else %}
+      <p class="muted">No deterministic security findings were triggered by the analyzed telemetry.</p>
+    {% endif %}
+  </section>
+
+  <section id="sec-timeline">
+    <h2>7. Unified Incident Timeline</h2>
+    <div class="controls">
+      <input type="text" id="tl-search" placeholder="Filter by keyword, process, IP, user..." oninput="renderTimeline()" style="min-width:260px;">
+      <select id="tl-platform" onchange="renderTimeline()">
+        <option value="">All Platforms</option>
+        {% for p in report.target_platforms %}
+        <option value="{{ p }}">{{ p }}</option>
+        {% endfor %}
+      </select>
+      <select id="tl-severity" onchange="renderTimeline()">
+        <option value="">All Severities</option>
+        <option value="critical">Critical</option>
+        <option value="high">High</option>
+        <option value="medium">Medium</option>
+        <option value="info">Info</option>
+      </select>
+    </div>
+    <table>
+      <thead><tr><th>Event ID</th><th>UTC Timestamp</th><th>Platform</th><th>Type</th><th>Severity</th><th>Summary</th><th>Evidence Ref</th></tr></thead>
+      <tbody id="tl-body"></tbody>
+    </table>
+  </section>
+
+  <section id="sec-attack">
+    <h2>8. Attack-Chain Reconstruction Summary</h2>
+    <p class="muted" style="margin-bottom:10px;">Each stage reflects only observed or corroborated evidence; unobserved stages are explicitly marked.</p>
+    <table>
+      <thead><tr><th>Tactic</th><th>Assessment Status</th><th>Techniques</th><th>Evidence IDs</th><th>Assessment Summary</th></tr></thead>
+      <tbody>
+        {% for st in report.attack_chain %}
+        <tr>
+          <td><strong>{{ st.tactic_name }}</strong> <span class="mono muted">({{ st.tactic_id }})</span></td>
+          <td><span class="badge {{ 'conf-not' if st.status == 'Not observed' else 'conf-badge' }}">{{ st.status }}</span></td>
+          <td class="mono">{{ st.techniques | join(", ") if st.techniques else "—" }}</td>
+          <td class="mono">{{ st.supporting_evidence_ids | join(", ") if st.supporting_evidence_ids else "—" }}</td>
+          <td>{{ st.summary }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <section id="sec-crashes">
+    <h2>9. Crash &amp; Faulting-Module Correlation</h2>
+    {% if report.crash_analyses %}
+    <table>
+      <thead><tr><th>Event ID</th><th>UTC Timestamp</th><th>Platform</th><th>Process (PID)</th><th>Faulting Module</th><th>Signal / Exception</th><th>Correlation Notes</th></tr></thead>
+      <tbody>
+        {% for c in report.crash_analyses %}
+        <tr>
+          <td class="mono">{{ c.event_id }}</td>
+          <td class="mono">{{ c.timestamp_utc }}</td>
+          <td>{{ c.platform }}</td>
+          <td class="mono">{{ c.process_name }} ({{ c.pid or "n/a" }})</td>
+          <td class="mono">{{ c.faulting_module or "unknown" }}</td>
+          <td class="mono">{{ c.signal_or_exception or "unknown" }}</td>
+          <td>{{ c.notes }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="muted">No crash records or dump artifacts were present in the analyzed bundle.</p>
+    {% endif %}
+  </section>
+
+  <section id="sec-executables">
+    <h2>10. Static Executable &amp; Entropy Analysis (Zero Execution)</h2>
+    {% if report.executable_analyses %}
+    <table>
+      <thead><tr><th>Evidence ID</th><th>File</th><th>Format / Arch</th><th>Size (B)</th><th>Entropy</th><th>Signature</th><th>SHA-256 &amp; Indicators</th></tr></thead>
+      <tbody>
+        {% for ex in report.executable_analyses %}
+        <tr>
+          <td class="mono">{{ ex.evidence_id }}</td>
+          <td class="mono">{{ ex.file_name }}</td>
+          <td>{{ ex.binary_format }}<br><span class="muted">{{ ex.architecture or "" }}</span></td>
+          <td class="mono">{{ ex.file_size }}</td>
+          <td class="mono">{{ ex.shannon_entropy }} {% if ex.high_entropy_flag %}<span class="badge sev-HIGH">HIGH</span>{% endif %}</td>
+          <td>{{ ex.signature_detail }}</td>
+          <td class="mono" style="word-break:break-all;">{{ ex.sha256 }}
+            {% if ex.suspicious_indicators %}<br><span style="color:#fdba74;">{{ ex.suspicious_indicators | join("; ") }}</span>{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="muted">No executable binaries were present in the analyzed evidence bundle.</p>
+    {% endif %}
+  </section>
+
+  <section id="sec-network">
+    <h2>11. Network, DNS &amp; IOC Enrichment Results</h2>
+    {% if report.network_indicators %}
+    <table>
+      <thead><tr><th>Indicator</th><th>Type</th><th>Connections</th><th>Ports</th><th>Bytes Out</th><th>Entropy</th><th>Processes</th><th>Flag</th></tr></thead>
+      <tbody>
+        {% for n in report.network_indicators %}
+        <tr>
+          <td class="mono">{{ n.indicator }}</td>
+          <td>{{ n.indicator_type }}</td>
+          <td class="mono">{{ n.connection_count }}</td>
+          <td class="mono">{{ n.ports | join(", ") if n.ports else "—" }}</td>
+          <td class="mono">{{ n.bytes_out_total }}</td>
+          <td class="mono">{{ n.entropy if n.entropy is not none else "—" }}</td>
+          <td class="mono">{{ n.associated_processes | join(", ") if n.associated_processes else "—" }}</td>
+          <td>{% if n.flagged %}<span class="badge sev-HIGH">{{ n.flag_reason }}</span>{% else %}<span class="muted">Normal / Unflagged</span>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="muted">No network connection or DNS indicators were observed in the analyzed bundle.</p>
+    {% endif %}
+  </section>
+
+  <section id="sec-mitre">
+    <h2>12. MITRE ATT&amp;CK Mapping Matrix</h2>
+    <div class="attack-grid">
+      {% for st in report.attack_chain %}
+      <div class="tactic-box {{ 'tactic-active' if st.status != 'Not observed' else '' }}">
+        <div class="mono muted">{{ st.tactic_id }}</div>
+        <div style="font-weight:600;margin:2px 0 6px 0;">{{ st.tactic_name }}</div>
+        <span class="badge {{ 'conf-not' if st.status == 'Not observed' else 'conf-badge' }}">{{ st.status }}</span>
+        {% if st.techniques %}
+        <div class="mono" style="margin-top:6px;color:#fdba74;">{{ st.techniques | join(", ") }}</div>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section id="sec-ml">
+    <h2>13. Behavioral ML Feature Summary &amp; Model Attributions</h2>
+    {% if report.ml_model_info %}
+    <p style="margin-bottom:10px;">
+      <strong>Sideloaded Model:</strong> <span class="mono">{{ report.ml_model_info.model_name }}</span> |
+      <strong>SHA-256:</strong> <span class="mono">{{ report.ml_model_info.model_sha256 }}</span> |
+      <strong>Score:</strong> <span class="mono">{{ report.ml_model_info.score_summary }}</span>
+    </p>
+    {% else %}
+    <p class="muted" style="margin-bottom:10px;">No sideloaded ONNX model was supplied; displaying deterministic cross-platform behavioral feature vector.</p>
+    {% endif %}
+    <table>
+      <thead><tr><th>Engineered Feature</th><th>Measured Value</th></tr></thead>
+      <tbody>
+        {% for k, v in report.behavioral_features.items() %}
+        <tr><td class="mono">{{ k }}</td><td class="mono">{{ v }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <section id="sec-gaps">
+    <h2>14. Evidence Gaps &amp; Recommended Next Steps</h2>
+    <h3 style="font-size:0.9rem;color:var(--muted);margin-bottom:6px;">Evidence Gaps &amp; Limitations</h3>
+    <ul class="clean">
+      {% for g in report.evidence_gaps %}<li>{{ g }}</li>{% endfor %}
+    </ul>
+    <h3 style="font-size:0.9rem;color:var(--muted);margin:12px 0 6px 0;">Recommended Next Investigative Steps</h3>
+    <ul class="clean">
+      {% for s in report.recommended_next_steps %}<li>{{ s }}</li>{% endfor %}
+    </ul>
+  </section>
+
+  <section id="sec-appendix">
+    <h2>15. Appendix: Parser Diagnostics &amp; Raw Evidence References</h2>
+    {% if report.parser_diagnostics %}
+    <ul class="clean mono">
+      {% for d in report.parser_diagnostics %}<li>{{ d }}</li>{% endfor %}
+    </ul>
+    {% else %}
+    <p class="muted">Zero parser warnings or malformed-record errors encountered.</p>
+    {% endif %}
+  </section>
+</main>
+
+<script id="trace-report-json" type="application/json">{{ report_json | safe }}</script>
+<script>
+  const TRACE_DATA = JSON.parse(document.getElementById("trace-report-json").textContent);
+
+  function esc(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function renderTimeline() {
+    const q = (document.getElementById("tl-search").value || "").toLowerCase();
+    const plat = document.getElementById("tl-platform").value;
+    const sev = document.getElementById("tl-severity").value;
+    const tbody = document.getElementById("tl-body");
+    const rows = [];
+    for (const ev of TRACE_DATA.timeline || []) {
+      if (plat && ev.source_platform !== plat) continue;
+      if (sev && (ev.severity || "").toLowerCase() !== sev) continue;
+      const hay = `${ev.event_id} ${ev.summary} ${ev.user || ""} ${ev.event_type}`.toLowerCase();
+      if (q && !hay.includes(q)) continue;
+      const sevUpper = (ev.severity || "INFO").toUpperCase();
+      rows.push(
+        `<tr>` +
+        `<td class="mono">${esc(ev.event_id)}</td>` +
+        `<td class="mono">${esc(ev.timestamp_utc)}</td>` +
+        `<td>${esc(ev.source_platform)}</td>` +
+        `<td class="mono">${esc(ev.event_type)}</td>` +
+        `<td><span class="badge sev-${esc(sevUpper)}">${esc(sevUpper)}</span></td>` +
+        `<td>${esc(ev.summary)}</td>` +
+        `<td class="mono">${esc(ev.raw_evidence_ref)}</td>` +
+        `</tr>`
+      );
+      if (rows.length >= 500) break;
+    }
+    tbody.innerHTML = rows.length ? rows.join("") : `<tr><td colspan="7" class="muted">No matching timeline events.</td></tr>`;
+  }
+
+  function downloadJson() {
+    const blob = new Blob([JSON.stringify(TRACE_DATA, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `${TRACE_DATA.case_id || "trace"}_${TRACE_DATA.report_id || "report"}.json`;
+    a.click();
+  }
+
+  renderTimeline();
+</script>
+</body>
+</html>
